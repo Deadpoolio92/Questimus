@@ -180,7 +180,9 @@ class PageBinaryUpdateSerializer(serializers.Serializer):
     def validate_description_binary(self, value):
         """Validate the base64-encoded binary data"""
         if not value:
-            return value
+            # Always hand Django bytes, never a str — BinaryField stores bytea
+            # and psycopg2 cannot adapt a plain str (empty-string PATCHes 500'd).
+            return b""
 
         try:
             # Decode the base64 data
