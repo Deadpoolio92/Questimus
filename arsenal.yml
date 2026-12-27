@@ -1,4 +1,4 @@
-# arsenal.yml — managed by project-deploy.ps1 / project-sync.ps1 (Arsenal).
+# arsenal.yml — managed by arsenal.ps1 (Arsenal).
 # Hand-editing: you may add or remove items (name + type suffice) and set
 # customized: true to protect local edits. Other fields are machine-managed.
 project: Questimus
@@ -7,301 +7,247 @@ harnesses:
   - claude-code
   - dsh
 items:
-  - name: python
-    type: skill
-    deployed_version: "1.2.0"
-    deployed_hash: "e917c5c12b2cc3b8"
-    deployed_date: "2026-09-08"
-    customized: false
-    deployed_hashes:
-      claude-code: "e917c5c12b2cc3b8"
-      dsh: "e917c5c12b2cc3b8"
-  - name: postgres-best-practices
-    type: skill
-    deployed_version: "1.2.0"
-    deployed_hash: "5f3014057975d584"
-    deployed_date: "2026-09-08"
-    customized: false
-    deployed_hashes:
-      claude-code: "5f3014057975d584"
-      dsh: "5f3014057975d584"
-  - name: docker-expert
-    type: skill
-    deployed_version: "1.0.0"
-    deployed_hash: "43a6097e834ba9b4"
-    deployed_date: "2026-09-08"
-    customized: false
-    deployed_hashes:
-      claude-code: "43a6097e834ba9b4"
-      dsh: "43a6097e834ba9b4"
-  - name: nextjs-best-practices
-    type: skill
-    deployed_version: "1.2.1"
-    deployed_hash: "5a68c90cc9bbcb20"
-    deployed_date: "2026-09-08"
-    customized: false
-    deployed_hashes:
-      claude-code: "5a68c90cc9bbcb20"
-      dsh: "5a68c90cc9bbcb20"
-  - name: typescript-expert
-    type: skill
-    deployed_version: "1.0.1"
-    deployed_hash: "5523ffa07f1dc0e1"
-    deployed_date: "2026-09-08"
-    customized: false
-    deployed_hashes:
-      claude-code: "5523ffa07f1dc0e1"
-      dsh: "5523ffa07f1dc0e1"
-  - name: react-patterns
-    type: skill
-    deployed_version: "1.1.1"
-    deployed_hash: "2c803e24aa26a1ab"
-    deployed_date: "2026-09-08"
-    customized: false
-    deployed_hashes:
-      claude-code: "2c803e24aa26a1ab"
-      dsh: "2c803e24aa26a1ab"
-  - name: tailwind-patterns
-    type: skill
-    deployed_version: "1.1.1"
-    deployed_hash: "dc080dd3ef673d6f"
-    deployed_date: "2026-09-08"
-    customized: false
-    deployed_hashes:
-      claude-code: "dc080dd3ef673d6f"
-      dsh: "dc080dd3ef673d6f"
-  - name: monorepo-architect
-    type: skill
-    deployed_version: "1.0.1"
-    deployed_hash: "4a2eacd0e7c54bdf"
-    deployed_date: "2026-09-08"
-    customized: false
-    deployed_hashes:
-      claude-code: "4a2eacd0e7c54bdf"
-      dsh: "4a2eacd0e7c54bdf"
-  - name: tdd
+  - name: language-pro-advisory
     type: skill
     deployed_version: "1.3.0"
-    deployed_hash: "96c14dc8406ed834"
-    deployed_date: "2026-09-08"
+    deployed_hash: "c618bb370d0ce654"
+    deployed_date: "2026-10-16"
     customized: false
     deployed_hashes:
-      claude-code: "96c14dc8406ed834"
-      dsh: "96c14dc8406ed834"
-  - name: e2e-testing
+      claude-code: "c618bb370d0ce654"
+      dsh: "c618bb370d0ce654"
+  - name: nodejs-backend
+    type: skill
+    deployed_version: "1.3.0"
+    deployed_hash: "63977c63b9463170"
+    deployed_date: "2026-10-16"
+    customized: false
+    deployed_hashes:
+      claude-code: "63977c63b9463170"
+      dsh: "63977c63b9463170"
+  - name: docker-expert
+    type: skill
+    deployed_version: "1.1.0"
+    deployed_hash: "3a2be574f88518de"
+    deployed_date: "2026-09-15"
+    customized: false
+    deployed_hashes:
+      claude-code: "3a2be574f88518de"
+      dsh: "3a2be574f88518de"
+  - name: react-family-guidance
+    type: skill
+    deployed_version: "1.3.1"
+    deployed_hash: "59881c9380bb3e11"
+    deployed_date: "2026-11-20"
+    customized: false
+    deployed_hashes:
+      claude-code: "59881c9380bb3e11"
+      dsh: "59881c9380bb3e11"
+  - name: typescript-expert
     type: skill
     deployed_version: "1.1.1"
-    deployed_hash: "e0a9358dfc0e73f7"
-    deployed_date: "2026-09-08"
+    deployed_hash: "b75dd5a4eaf622ca"
+    deployed_date: "2026-11-20"
     customized: false
     deployed_hashes:
-      claude-code: "e0a9358dfc0e73f7"
-      dsh: "e0a9358dfc0e73f7"
-  - name: github-actions
+      claude-code: "b75dd5a4eaf622ca"
+      dsh: "b75dd5a4eaf622ca"
+  - name: tailwind-patterns
     type: skill
-    deployed_version: "1.2.2"
-    deployed_hash: "7a0317e32f3cba23"
-    deployed_date: "2026-09-08"
+    deployed_version: "1.1.3"
+    deployed_hash: "636bd60a88ce9972"
+    deployed_date: "2026-09-15"
     customized: false
     deployed_hashes:
-      claude-code: "7a0317e32f3cba23"
-      dsh: "7a0317e32f3cba23"
-  - name: resolving-merge-conflicts
+      claude-code: "636bd60a88ce9972"
+      dsh: "636bd60a88ce9972"
+  - name: monorepo-architect
     type: skill
-    deployed_version: "1.0.0"
-    deployed_hash: "af75d506da67e285"
-    deployed_date: "2026-09-08"
+    deployed_version: "1.0.2"
+    deployed_hash: "e0995b6ecba641c2"
+    deployed_date: "2026-11-20"
     customized: false
     deployed_hashes:
-      claude-code: "af75d506da67e285"
-      dsh: "af75d506da67e285"
-  - name: api-design
+      claude-code: "e0995b6ecba641c2"
+      dsh: "e0995b6ecba641c2"
+  - name: tdd
     type: skill
     deployed_version: "1.4.1"
-    deployed_hash: "2c60723fce4e4c60"
-    deployed_date: "2026-09-10"
+    deployed_hash: "232dd871e739c9b7"
+    deployed_date: "2026-11-20"
     customized: false
     deployed_hashes:
-      claude-code: "2c60723fce4e4c60"
-      dsh: "2c60723fce4e4c60"
+      claude-code: "232dd871e739c9b7"
+      dsh: "232dd871e739c9b7"
+  - name: e2e-testing
+    type: skill
+    deployed_version: "1.1.2"
+    deployed_hash: "a716294a58904544"
+    deployed_date: "2026-09-14"
+    customized: false
+    deployed_hashes:
+      claude-code: "a716294a58904544"
+      dsh: "a716294a58904544"
+  - name: github-actions
+    type: skill
+    deployed_version: "1.4.0"
+    deployed_hash: "58b92afd7cc007b8"
+    deployed_date: "2026-11-20"
+    customized: false
+    deployed_hashes:
+      claude-code: "58b92afd7cc007b8"
+      dsh: "58b92afd7cc007b8"
+  - name: resolving-merge-conflicts
+    type: skill
+    deployed_version: "1.0.1"
+    deployed_hash: "44d0f6041465de12"
+    deployed_date: "2026-11-20"
+    customized: false
+    deployed_hashes:
+      claude-code: "44d0f6041465de12"
+      dsh: "44d0f6041465de12"
+  - name: api-design
+    type: skill
+    deployed_version: "1.5.0"
+    deployed_hash: "dd986de148f5d6c5"
+    deployed_date: "2026-11-20"
+    customized: false
+    deployed_hashes:
+      claude-code: "dd986de148f5d6c5"
+      dsh: "dd986de148f5d6c5"
   - name: database-design
     type: skill
-    deployed_version: "1.1.1"
-    deployed_hash: "cb68308197c57537"
-    deployed_date: "2026-09-08"
+    deployed_version: "1.3.0"
+    deployed_hash: "6af3bc542c15234f"
+    deployed_date: "2026-11-20"
     customized: false
     deployed_hashes:
-      claude-code: "cb68308197c57537"
-      dsh: "cb68308197c57537"
-  - name: security-auditor
-    type: skill
-    deployed_version: "1.1.1"
-    deployed_hash: "b2c9abb0f9ef46b1"
-    deployed_date: "2026-09-08"
-    customized: false
-    deployed_hashes:
-      claude-code: "b2c9abb0f9ef46b1"
-      dsh: "b2c9abb0f9ef46b1"
+      claude-code: "6af3bc542c15234f"
+      dsh: "6af3bc542c15234f"
   - name: dep-update
     type: skill
-    deployed_version: "1.0.2"
-    deployed_hash: "173f43cc4d221911"
-    deployed_date: "2026-09-08"
+    deployed_version: "1.1.0"
+    deployed_hash: "2c589c5a5f0e25af"
+    deployed_date: "2026-11-20"
     customized: false
     deployed_hashes:
-      claude-code: "173f43cc4d221911"
-      dsh: "173f43cc4d221911"
+      claude-code: "2c589c5a5f0e25af"
+      dsh: "2c589c5a5f0e25af"
+  - name: design
+    type: skill
+    deployed_version: "1.2.0"
+    deployed_hash: "e5c457cfe3d3fdb2"
+    deployed_date: "2026-11-20"
+    customized: false
+    deployed_hashes:
+      claude-code: "e5c457cfe3d3fdb2"
+      dsh: "e5c457cfe3d3fdb2"
   - name: performance
     type: skill
-    deployed_version: "1.2.1"
-    deployed_hash: "771f3a5383bf86aa"
-    deployed_date: "2026-09-08"
+    deployed_version: "1.2.2"
+    deployed_hash: "bdc59b0cb84ee09d"
+    deployed_date: "2026-09-15"
     customized: false
     deployed_hashes:
-      claude-code: "771f3a5383bf86aa"
-      dsh: "771f3a5383bf86aa"
+      claude-code: "bdc59b0cb84ee09d"
+      dsh: "bdc59b0cb84ee09d"
   - name: clean-code
     type: skill
-    deployed_version: "1.0.2"
-    deployed_hash: "2480840dfbc78b4d"
-    deployed_date: "2026-09-08"
+    deployed_version: "1.0.3"
+    deployed_hash: "d37441f9a77ccd23"
+    deployed_date: "2026-09-14"
     customized: false
     deployed_hashes:
-      claude-code: "2480840dfbc78b4d"
-      dsh: "2480840dfbc78b4d"
-  - name: secrets-guard
-    type: hook
-    deployed_version: "1.0.0"
-    deployed_hash: "2d01f5b4d3d873da"
-    deployed_date: "2026-09-08"
-    customized: false
-    deployed_hashes:
-      claude-code: "2d01f5b4d3d873da"
-      dsh: "2d01f5b4d3d873da"
-  - name: code-reviewer
-    type: agent
-    deployed_version: "1.5.1"
-    deployed_hash: "90d00efeba30deb9"
-    deployed_date: "2026-09-10"
-    customized: false
-    deployed_hashes:
-      claude-code: "90d00efeba30deb9"
-      dsh: "6ae31d2cc84fa9ca"
+      claude-code: "d37441f9a77ccd23"
+      dsh: "d37441f9a77ccd23"
   - name: graphify
     type: skill
-    deployed_version: "1.0.1"
-    deployed_hash: "b7f7929dd600e80c"
-    deployed_date: "2026-09-08"
+    deployed_version: "1.0.2"
+    deployed_hash: "a4f579a89af190e2"
+    deployed_date: "2026-11-20"
     customized: false
     deployed_hashes:
-      claude-code: "b7f7929dd600e80c"
-      dsh: "b7f7929dd600e80c"
+      claude-code: "a4f579a89af190e2"
+      dsh: "a4f579a89af190e2"
   - name: graphify-nudge
     type: hook
-    deployed_version: "1.0.1"
-    deployed_hash: "cec12af1905ae72d"
-    deployed_date: "2026-09-08"
+    deployed_version: "1.1.0"
+    deployed_hash: "b3185966c520d4d3"
+    deployed_date: "2026-11-20"
     customized: false
     deployed_hashes:
-      claude-code: "cec12af1905ae72d"
-      dsh: "cec12af1905ae72d"
+      claude-code: "b3185966c520d4d3"
+      dsh: "b3185966c520d4d3"
   - name: ponytail
     type: skill
-    deployed_version: "1.0.1"
-    deployed_hash: "0101a715a0127dc6"
-    deployed_date: "2026-09-08"
+    deployed_version: "1.3.0"
+    deployed_hash: "d03d5e2d5e54ba6b"
+    deployed_date: "2026-10-16"
     customized: false
     deployed_hashes:
-      claude-code: "0101a715a0127dc6"
-      dsh: "0101a715a0127dc6"
-  - name: ponytail-review
-    type: skill
-    deployed_version: "1.0.1"
-    deployed_hash: "a8061fc84d5ebf1d"
-    deployed_date: "2026-09-08"
-    customized: false
-    deployed_hashes:
-      claude-code: "a8061fc84d5ebf1d"
-      dsh: "a8061fc84d5ebf1d"
-  - name: ponytail-audit
-    type: skill
-    deployed_version: "1.0.1"
-    deployed_hash: "aba6cfab6cd82faa"
-    deployed_date: "2026-09-08"
-    customized: false
-    deployed_hashes:
-      claude-code: "aba6cfab6cd82faa"
-      dsh: "aba6cfab6cd82faa"
-  - name: ponytail-debt
-    type: skill
-    deployed_version: "1.0.1"
-    deployed_hash: "65cb1c26d53f2a88"
-    deployed_date: "2026-09-08"
-    customized: false
-    deployed_hashes:
-      claude-code: "65cb1c26d53f2a88"
-      dsh: "65cb1c26d53f2a88"
+      claude-code: "d03d5e2d5e54ba6b"
+      dsh: "d03d5e2d5e54ba6b"
   - name: questimus-questimus
     type: skill
-    deployed_version: "0.1.2"
-    deployed_hash: "497305e3099f6303"
-    deployed_date: "2026-09-11"
+    deployed_version: "0.2.2"
+    deployed_hash: "c11018a640717fc2"
+    deployed_date: "2026-11-20"
     customized: false
     deployed_hashes:
-      claude-code: "497305e3099f6303"
-      dsh: "497305e3099f6303"
+      claude-code: "c11018a640717fc2"
+      dsh: "c11018a640717fc2"
   - name: ponytail-mode-hooks
     type: hook
-    deployed_version: "1.0.1"
-    deployed_hash: "4792bfdb6b1d896e"
-    deployed_date: "2026-09-08"
+    deployed_version: "1.0.2"
+    deployed_hash: "57c6027e19e0cd5e"
+    deployed_date: "2026-11-20"
     customized: false
     deployed_hashes:
-      claude-code: "4792bfdb6b1d896e"
-      dsh: "4792bfdb6b1d896e"
+      claude-code: "57c6027e19e0cd5e"
+      dsh: "57c6027e19e0cd5e"
 preferences:
   - page: code-style-minimalism/frontend-browser-state.md
     applied_hash: "935b22020964e1af"
-    applied_date: "2026-09-08"
+    applied_date: "2026-09-19"
   - page: design/_index.md
-    applied_hash: "42563d8b609fd40a"
-    applied_date: "2026-09-08"
+    applied_hash: "08f734d07c086907"
+    applied_date: "2026-11-20"
   - page: design/consistent-icon-system.md
     applied_hash: "71fafaeb5b7ad9a6"
-    applied_date: "2026-09-08"
+    applied_date: "2026-09-19"
   - page: design/live-app-authoritative-over-mockups.md
     applied_hash: "1a7ddd9fc119603e"
-    applied_date: "2026-09-08"
+    applied_date: "2026-09-19"
   - page: design/modern-saas-table-conventions.md
     applied_hash: "e96b6dae4abb285d"
-    applied_date: "2026-09-08"
+    applied_date: "2026-09-19"
   - page: design/selection-highlight-uses-palette.md
     applied_hash: "4a64a7959ce7900f"
-    applied_date: "2026-09-08"
+    applied_date: "2026-09-19"
   - page: design/shared-stylesheet-is-source-of-truth.md
     applied_hash: "d3a665bcddb3d600"
-    applied_date: "2026-09-08"
+    applied_date: "2026-09-19"
   - page: design/theme-build-sequence.md
     applied_hash: "4a550e734fca88dc"
-    applied_date: "2026-09-08"
+    applied_date: "2026-09-19"
   - page: design/top-nav-layout-convention.md
     applied_hash: "09bbcf6c0b58cd11"
-    applied_date: "2026-09-08"
+    applied_date: "2026-09-19"
   - page: design/verify-rendered-output-after-css-rewrites.md
     applied_hash: "350ca66152f7140f"
-    applied_date: "2026-09-08"
+    applied_date: "2026-09-19"
   - page: development-workflow/phase-1-75-design-before-implementation.md
     applied_hash: "8ff8297548d9838c"
-    applied_date: "2026-09-08"
+    applied_date: "2026-09-19"
   - page: tooling-package-managers/reserved-port-blocks.md
-    applied_hash: "453eb63d9a6323ab"
-    applied_date: "2026-09-08"
+    applied_hash: "eac9d67d1e2fa698"
+    applied_date: "2026-09-19"
   - page: web-performance/_index.md
     applied_hash: "a3cd8ae2d2721b0a"
-    applied_date: "2026-09-08"
+    applied_date: "2026-09-19"
   - page: web-performance/resource-hints.md
     applied_hash: "4d29f24d5b1efad1"
-    applied_date: "2026-09-08"
+    applied_date: "2026-09-19"
   - page: ai-product-observability/_index.md
     applied_hash: "b160458e3185870a"
     applied_date: "2026-09-08"
@@ -351,5 +297,11 @@ preferences:
     applied_hash: "7bfe966c021646ce"
     applied_date: "2026-09-08"
   - page: project-structure/design-folder-naming.md
-    applied_hash: "211eb8d97cd97ac9"
-    applied_date: "2026-09-08"
+    applied_hash: "3c9510529eca6873"
+    applied_date: "2026-11-20"
+  - page: design/app-footer-convention.md
+    applied_hash: "3fe000ce3664a71b"
+    applied_date: "2026-11-20"
+  - page: design/two-layer-token-architecture.md
+    applied_hash: "165ce1c25b45d401"
+    applied_date: "2026-11-20"
