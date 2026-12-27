@@ -1,0 +1,5 @@
+{
+  "projectName": "Questimus",
+  "driveBasePath": "F:\\My Drive\\Projects\\Questimus",
+  "files": [".env", "apps/admin/.env", "apps/api/.env", "apps/live/.env", "apps/space/.env", "apps/web/.env"]
+}
