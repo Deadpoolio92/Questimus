@@ -38,7 +38,7 @@ collision-freedom by construction. Sibling rule:
 
 Canonical allocations live in the Arsenal vault
 (`library/preferences/tooling-package-managers/reserved-port-blocks.md`) and reach
-projects through `/project-sync` — **never edit a deployed copy; edit the vault and
+projects through the project sync — **never edit a deployed copy; edit the vault and
 sync**. Blocks are claimed top-down. Range verified free on the owner's machine
 2026-08-23 (nothing listening on TCP 7000–7099).
 
@@ -49,4 +49,4 @@ sync**. Blocks are claimed top-down. Range verified free on the owner's machine
 | Don Saldo        | 7020–7029 | 2026-08-23  |
 | Jobernaut        | 7030–7039 | 2026-08-23  |
 | Media Consumerus | 7040–7049 | 2026-08-23  |
-| *(next)*         | 7050–7059 | unallocated |
+| _(next)_         | 7050–7059 | unallocated |

@@ -1,6 +1,6 @@
 ---
 name: ponytail-mode-hooks
-description: Always-on "lazy senior dev" mode — injects the ponytail YAGNI ladder into context on SessionStart/UserPromptSubmit/SubagentStart, without installing the rest of the ponytail plugin suite.
+description: Always-on "economical senior dev" mode — injects the ponytail YAGNI ladder into context on SessionStart/UserPromptSubmit/SubagentStart, without installing the rest of the ponytail plugin suite.
 ---
 
 # ponytail-mode-hooks
@@ -11,11 +11,11 @@ without requiring the marketplace install or any other ponytail package.
 
 Three Node hooks, self-contained:
 
-| Hook | Event | Purpose |
-|------|-------|---------|
-| `ponytail-activate.js` | `SessionStart` | Writes the mode flag and emits the ladder as hidden context at session start. |
-| `ponytail-mode-tracker.js` | `UserPromptSubmit` | Detects `/ponytail [lite\|full\|ultra\|off]` or "stop ponytail"/"normal mode" and updates the mode flag mid-session. |
-| `ponytail-subagent.js` | `SubagentStart` | Re-injects the ladder into spawned subagents — `SessionStart` context is parent-thread-only and never reaches `Task`-spawned agents otherwise. |
+| Hook                       | Event              | Purpose                                                                                                                                        |
+| -------------------------- | ------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------- |
+| `ponytail-activate.js`     | `SessionStart`     | Writes the mode flag and emits the ladder as hidden context at session start.                                                                  |
+| `ponytail-mode-tracker.js` | `UserPromptSubmit` | Detects `/ponytail [lite\|full\|ultra\|off]` or "stop ponytail"/"normal mode" and updates the mode flag mid-session.                           |
+| `ponytail-subagent.js`     | `SubagentStart`    | Re-injects the ladder into spawned subagents — `SessionStart` context is parent-thread-only and never reaches `Task`-spawned agents otherwise. |
 
 Plus two small shared modules (`ponytail-config.js`, `ponytail-runtime.js`) and
 `ponytail-instructions.js`, which ships its **own complete copy** of the
@@ -37,17 +37,27 @@ installed alongside it.
   "SessionStart": [
     {
       "matcher": "startup|resume|clear|compact",
-      "hooks": [{ "type": "command", "command": "node .claude/hooks/ponytail-mode-hooks/ponytail-activate.js", "timeout": 5 }]
+      "hooks": [
+        { "type": "command", "command": "node .claude/hooks/ponytail-mode-hooks/ponytail-activate.js", "timeout": 5 }
+      ]
     }
   ],
   "UserPromptSubmit": [
     {
-      "hooks": [{ "type": "command", "command": "node .claude/hooks/ponytail-mode-hooks/ponytail-mode-tracker.js", "timeout": 5 }]
+      "hooks": [
+        {
+          "type": "command",
+          "command": "node .claude/hooks/ponytail-mode-hooks/ponytail-mode-tracker.js",
+          "timeout": 5
+        }
+      ]
     }
   ],
   "SubagentStart": [
     {
-      "hooks": [{ "type": "command", "command": "node .claude/hooks/ponytail-mode-hooks/ponytail-subagent.js", "timeout": 5 }]
+      "hooks": [
+        { "type": "command", "command": "node .claude/hooks/ponytail-mode-hooks/ponytail-subagent.js", "timeout": 5 }
+      ]
     }
   ]
 }

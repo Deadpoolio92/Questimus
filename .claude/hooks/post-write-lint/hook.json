@@ -1,0 +1,11 @@
+{
+  "hooks": {
+    "PostToolUse": [
+      {
+        "matcher": "write",
+        "run": "post-write-lint.ps1",
+        "interpreter": "pwsh-noprofile"
+      }
+    ]
+  }
+}

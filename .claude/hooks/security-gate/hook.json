@@ -1,0 +1,11 @@
+{
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "bash|pwsh",
+        "run": "security-gate.ps1",
+        "interpreter": "pwsh-noprofile"
+      }
+    ]
+  }
+}

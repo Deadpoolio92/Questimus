@@ -2,21 +2,21 @@
   "hooks": {
     "SessionStart": [
       {
-        "run": "ponytail-mode-hooks/ponytail-activate.js",
+        "run": "ponytail-activate.js",
         "interpreter": "node",
         "timeout": 5
       }
     ],
     "UserPromptSubmit": [
       {
-        "run": "ponytail-mode-hooks/ponytail-mode-tracker.js",
+        "run": "ponytail-mode-tracker.js",
         "interpreter": "node",
         "timeout": 5
       }
     ],
     "SubagentStart": [
       {
-        "run": "ponytail-mode-hooks/ponytail-subagent.js",
+        "run": "ponytail-subagent.js",
         "interpreter": "node",
         "timeout": 5
       }
@@ -26,7 +26,7 @@
     "SessionStart": [
       {
         "matcher": "startup|resume|clear|compact",
-        "run": "ponytail-mode-hooks/ponytail-activate.js",
+        "run": "ponytail-activate.js",
         "interpreter": "node",
         "timeout": 5
       }

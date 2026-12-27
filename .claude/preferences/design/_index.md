@@ -4,7 +4,7 @@ topic: design
 status: active
 scope: context-dependent
 applies_when: [frontend-surface]
-updated: 2026-09-05
+updated: 2026-10-19
 ---
 
 # Design
@@ -16,6 +16,8 @@ there.
 
 ## Rules
 
+- [Two-layer token architecture (Base contract vs Project theme)](two-layer-token-architecture.md) — `applies_when: [frontend-surface]`
+- [Application footer layout & versioning convention](app-footer-convention.md) — `applies_when: [frontend-surface]`
 - [Selection highlight uses the app's own palette](selection-highlight-uses-palette.md) — `applies_when: [frontend-surface]`
 - [One consistent icon system per app](consistent-icon-system.md) — `applies_when: [frontend-surface]`
 - [Default table/list conventions for dashboard-style apps](modern-saas-table-conventions.md) — `applies_when: [frontend-surface]`

@@ -1,59 +1,115 @@
 {
-    "hooks":  {
-                  "PreToolUse":  [
-                                     {
-                                         "matcher":  "Read|Edit|Write|NotebookEdit",
-                                         "hooks":  [
-                                                       {
-                                                           "type":  "command",
-                                                           "command":  "powershell -ExecutionPolicy Bypass -File .claude/hooks/secrets-guard/secrets-guard.ps1"
-                                                       }
-                                                   ]
-                                     },
-                                     {
-                                         "matcher":  "Bash|Read|Glob|Grep",
-                                         "hooks":  [
-                                                       {
-                                                           "type":  "command",
-                                                           "command":  "node .claude/hooks/graphify-nudge/graphify-nudge.js",
-                                                           "timeout":  5
-                                                       }
-                                                   ]
-                                     }
-                                 ],
-                  "SessionStart":  [
-                                       {
-                                           "matcher":  "startup|resume|clear|compact",
-                                           "hooks":  [
-                                                         {
-                                                             "type":  "command",
-                                                             "command":  "node .claude/hooks/ponytail-mode-hooks/ponytail-mode-hooks/ponytail-activate.js",
-                                                             "timeout":  5
-                                                         }
-                                                     ]
-                                       }
-                                   ],
-                  "UserPromptSubmit":  [
-                                           {
-                                               "hooks":  [
-                                                             {
-                                                                 "type":  "command",
-                                                                 "command":  "node .claude/hooks/ponytail-mode-hooks/ponytail-mode-hooks/ponytail-mode-tracker.js",
-                                                                 "timeout":  5
-                                                             }
-                                                         ]
-                                           }
-                                       ],
-                  "SubagentStart":  [
-                                        {
-                                            "hooks":  [
-                                                          {
-                                                              "type":  "command",
-                                                              "command":  "node .claude/hooks/ponytail-mode-hooks/ponytail-mode-hooks/ponytail-subagent.js",
-                                                              "timeout":  5
-                                                          }
-                                                      ]
-                                        }
-                                    ]
-              }
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "Bash",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "pwsh -ExecutionPolicy Bypass -File .claude/hooks/gate-push/gate_push.ps1"
+          }
+        ]
+      },
+      {
+        "matcher": "Bash",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "pwsh -NoProfile -ExecutionPolicy Bypass -File .claude/hooks/security-gate/security-gate.ps1"
+          }
+        ]
+      },
+      {
+        "matcher": "Bash|Read|Glob|Grep",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node .claude/hooks/graphify-nudge/graphify-nudge.js",
+            "timeout": 5
+          }
+        ]
+      }
+    ],
+    "SessionStart": [
+      {
+        "matcher": "startup|resume|clear|compact",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node .claude/hooks/ponytail-mode-hooks/ponytail-activate.js",
+            "timeout": 5
+          }
+        ]
+      }
+    ],
+    "UserPromptSubmit": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node .claude/hooks/ponytail-mode-hooks/ponytail-mode-tracker.js",
+            "timeout": 5
+          }
+        ]
+      }
+    ],
+    "SubagentStart": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node .claude/hooks/ponytail-mode-hooks/ponytail-subagent.js",
+            "timeout": 5
+          }
+        ]
+      }
+    ],
+    "PostToolUse": [
+      {
+        "matcher": "Write",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "pwsh -NoProfile -ExecutionPolicy Bypass -File .claude/hooks/post-write-lint/post-write-lint.ps1"
+          }
+        ]
+      }
+    ],
+    "PermissionDenied": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "pwsh -Command \"Add-Content -Path '.claude/logs/denied.log' -Value \\\"$(Get-Date): Permission denied\\\"\""
+          }
+        ]
+      }
+    ]
+  },
+  "permissions": {
+    "allow": [
+      "Bash(npm run *)",
+      "Bash(npm test)",
+      "Bash(npm install)",
+      "Bash(npx tsc *)",
+      "Bash(npx vitest *)",
+      "Bash(npx esbuild *)",
+      "Bash(node *)",
+      "Bash(git status)",
+      "Bash(git log *)",
+      "Bash(git diff *)",
+      "Bash(git show *)",
+      "Bash(git branch *)",
+      "Bash(git fetch *)",
+      "Bash(git add *)",
+      "Bash(git checkout *)",
+      "Bash(git merge *)",
+      "Bash(git tag *)",
+      "Bash(* --version)",
+      "Bash(* -version)",
+      "PowerShell(Get-*)",
+      "PowerShell(Write-*)",
+      "Read(**)"
+    ]
+  }
 }

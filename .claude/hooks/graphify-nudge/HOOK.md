@@ -6,7 +6,7 @@ broad grepping / file-by-file reading. **Never blocks** — it only injects
 
 - `graphify-out/graph.json` exists in the project root (no graph → no-op), and
 - the tool call is a search-shaped Bash command (`grep|rg|ripgrep|ack|ag|fd|
-  find|Select-String`), or a Read/Glob/Grep targeting a source/doc file
+find|Select-String`), or a Read/Glob/Grep targeting a source/doc file
   outside `graphify-out/` (reading the graph's own report never triggers it —
   no feedback loop).
 
@@ -17,7 +17,8 @@ fields, JSON errors — a legitimate tool call always proceeds.
 
 Upstream `graphify claude install` writes a POSIX-shell + `python3` hook
 (broken on Windows) — and its "portable" `graphify hook-check` variant is a
-verified no-op (`sys.exit(0)` in v0.9.5 `__main__.py`). This item is the
+verified no-op as of v0.9.5 (`sys.exit(0)` in v0.9.5 `__main__.py`) — not
+re-verified at 0.9.61. This item is the
 vetted, Windows-native (Node) replacement we control. Approved as a standing
 default per gstack-v2 decision #17; upstream installers remain forbidden.
 
@@ -25,7 +26,7 @@ default per gstack-v2 decision #17; upstream installers remain forbidden.
 
 Standard hook item: `hook.json` merges into the project's
 `.claude/settings.json`; `graphify-nudge.js` is copied to `.claude/hooks/`.
-Pair with: `graphify` skill (query guidance) + a one-time `graphify extract .`
+Pair with: `graphify` skill (query guidance) + a one-time `graphify extract . --code-only`
 in the repo (see `library/plugins/graphify/PLUGIN.md` runbook). Without the
 extract (no graph.json) the hook is inert by design.
 
