@@ -29,7 +29,7 @@ Design intuitive, scalable, and maintainable APIs — REST, GraphQL, or tRPC —
 1. Define consumers, use cases, and constraints. Use `references/patterns/api-style.md` to choose REST vs GraphQL vs tRPC vs WebSocket/gRPC.
 2. Model resources or types per the chosen style — see `references/patterns/rest.md` or `references/patterns/graphql.md` (or `references/patterns/trpc.md` for TS monorepos).
 3. Specify response format (`references/patterns/response.md`), errors, versioning (`references/patterns/versioning.md`), pagination, and auth strategy (`references/patterns/auth.md`).
-4. Plan rate limiting (`references/patterns/rate-limiting.md`) and run a security pass (`references/patterns/security-testing.md`, OWASP API Top 10). For implementation-level depth on either, see `references/rate-limiting-implementation.md` and `references/api-security-implementation.md`.
+4. Plan rate limiting (`references/patterns/rate-limiting.md`) and run a security pass (`references/patterns/security-testing.md`, OWASP API Top 10). For implementation-level depth on rate limiting (incl. dual-bucket IP+email auth limiting), auth hardening, or archive/zip upload safety, see `references/rate-limiting-implementation.md`, `references/api-security-implementation.md`, and `references/archive-upload-safety.md`.
 5. Validate with examples; walk `assets/api-design-checklist.md` before implementation.
 6. Document the result — see Documentation section below. For backend/frontend contract handoff docs, see `references/api-contracts-handoff.md`.
 
@@ -49,9 +49,11 @@ Refer to `references/implementation-playbook.md` for detailed patterns, checklis
 | `references/patterns/rate-limiting.md` | Token bucket, sliding window, response headers |
 | `references/patterns/security-testing.md` | OWASP API Top 10, auth/authz test approach |
 
-For production rate-limiting implementation (algorithms, distributed/Redis, response headers), see `references/rate-limiting-implementation.md`.
+For production rate-limiting implementation (algorithms, distributed/Redis, response headers, dual-bucket IP+email auth limiting), see `references/rate-limiting-implementation.md`.
 
-For implementation-level API security guidance (auth/authz, input validation, data protection, common pitfalls), see `references/api-security-implementation.md`.
+For implementation-level API security guidance (authN/authZ, NIST 13..72 password bounds + fail-closed HIBP, auth-instance secret redaction, fail-closed status mapping, input validation), see `references/api-security-implementation.md`.
+
+For archive/zip upload and backup import safety (ZipSlip elimination, `isSaneKdf` bounds, `inflate` zip-bomb caps, allowlists), see `references/archive-upload-safety.md`.
 
 ## Documentation
 
@@ -68,8 +70,9 @@ Generate comprehensive, developer-friendly API documentation from the finished d
 - `references/graphql-schema-design.md` — GraphQL schema patterns and anti-patterns
 - `references/api-documentation-generator.md` — full documentation-generation workflow
 - `references/patterns/` — 9 quick-reference decision guides (api-style, rest, graphql, trpc, response, versioning, auth, rate-limiting, security-testing)
-- `references/rate-limiting-implementation.md` — production rate-limiting implementation guidance
-- `references/api-security-implementation.md` — implementation-level API security guidance
+- `references/rate-limiting-implementation.md` — production rate-limiting implementation guidance (incl. dual-bucket IP+email auth rate limiting)
+- `references/api-security-implementation.md` — implementation-level API security & auth hardening guidance
+- `references/archive-upload-safety.md` — archive/zip upload & backup import safety (ZipSlip, KDF bounds, zip-bomb caps, allowlists)
 - `references/api-contracts-handoff.md` — backend↔frontend API contract/handoff documentation
 - `assets/api-design-checklist.md` — pre-implementation review checklist (REST + GraphQL)
 - `assets/rest-api-template.py` — FastAPI REST API template (pagination, filtering, error handling)

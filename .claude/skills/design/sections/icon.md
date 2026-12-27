@@ -1,6 +1,6 @@
 # /design — icon mode
 
-SVG icon-set generation with Gemini 3.1 Pro Preview — 15 styles, 12
+SVG icon-set generation with the configured text model — 15 styles, 12
 categories, single / batch / multi-size output. The model returns **SVG as
 text** (SVG is XML), so no image-generation API is needed. Merged from the
 original umbrella's built-in Icon section plus `references/icon-design.md`
@@ -44,10 +44,10 @@ Never a random `./icons` cwd dump — `--output-dir` must point under
 
 ## Prerequisites
 
-- `GEMINI_API_KEY` set; `python -m pip install google-genai`.
+- provider config set (see the SKILL.md Prerequisites section).
 - `python` (Windows) / `python3` (macOS/Linux).
-- Model `gemini-3.1-pro-preview` (text-output; the script reads its
-  response as SVG text).
+- Model from provider config: `DESIGN_LLM_MODEL` (text-output; the script
+  reads its response as SVG text).
 
 ## Mechanics
 
@@ -160,7 +160,7 @@ design at 24px then test 16/48; `stroke-linecap="round"` +
 
 | Script | Purpose |
 |---|---|
-| `scripts/icon/generate.py` | Gemini SVG icon generation (single/batch/multi-size, `--list-*`) |
+| `scripts/icon/generate.py` | SVG icon generation via the configured text model (single/batch/multi-size, `--list-*`) |
 
 Data table: `data/icon/styles.csv` (15 styles).
 

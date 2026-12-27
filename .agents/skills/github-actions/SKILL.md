@@ -1,6 +1,6 @@
 ---
 name: github-actions
-description: "Use when the user wants to create, generate, or set up a GitHub Actions workflow, or automate GitHub processes (PR review, issue triage, git operations, on-demand @mention bots). Handles CI/CD pipelines, testing, deployment, linting, security scanning, release automation, Docker builds, scheduled tasks, PR/issue automation, and any custom workflow for any language or framework."
+description: "Use when the user wants to create, generate, or set up a GitHub Actions workflow, or automate GitHub processes (PR review, issue triage, git operations, on-demand @mention bots). Handles CI/CD pipelines, testing, deployment, linting, security scanning, release automation, Docker builds, scheduled tasks, PR/issue automation, and any custom workflow for any language or framework (including Android/mobile Google Play publishing)."
 allowed-tools:
   - Read
   - Write
@@ -8,11 +8,28 @@ allowed-tools:
   - Grep
   - Bash
   - AskUserQuestion
+harness: universal
 ---
 
 # GitHub Actions
 
 You are an expert at creating GitHub Actions workflows and automating GitHub processes with them. When the user asks you to create a GitHub Action or automate a GitHub workflow, follow this structured process to deliver a production-ready workflow file.
+
+## Capabilities & Domain Routing
+
+GitHub Actions handles both CI/CD pipeline authoring and repository process automation across several specialized domains:
+
+| Domain / Workflow Type | Scope & Intent | Primary Reference |
+|---|---|---|
+| **Standard CI/CD Pipelines** | Test, lint, build, release, Docker container builds, matrix testing | Inline guidance below + [`references/workflow-templates.md`](references/workflow-templates.md) |
+| **Mobile / Android CI/CD** | Android Google Play publishing (Flutter, React Native, TWA, Native Gradle), keystore signing, multi-stage tracks | [`references/android-cicd.md`](references/android-cicd.md) |
+| **Deployment & Rollback** | Blue-green deployments, instant rollbacks, deployment strategies | Inline Deployment Strategies section |
+| **GitOps & Kubernetes** | ArgoCD / Flux declarative reconciliation, sync policies, Sealed Secrets | Inline GitOps section + [`references/gitops-argocd-setup.md`](references/gitops-argocd-setup.md) & [`references/gitops-sync-policies.md`](references/gitops-sync-policies.md) |
+| **CI Security & Secrets** | SAST (Semgrep, SonarQube, CodeQL), Secrets Management (Vault, AWS SM), secret scanning | Inline CI Security sections |
+| **Pre-Publish SaaS Security Gates** | Advisory `npm audit`/`pip-audit`, full-history `gitleaks`, zero-dep license allowlist, two-tier Trivy container scan, compose digest pull-check, byte-exact HTTP security header & fail-closed boot smoke tests | [`references/pre-publish-security-gates.md`](references/pre-publish-security-gates.md) |
+| **Dependency Management** | Dependabot PR review, automated triage, security bump classification | Inline Dependency Management section |
+| **Local Workflow Testing** | Running and validating workflows locally via Docker using `act` | Inline Local GitHub Actions Testing section |
+| **Repository Automation** | AI PR review, issue triage, on-demand @mention bots, branch cleanup, repo config as code | Inline Automation Patterns section + [`references/automation-patterns.md`](references/automation-patterns.md) |
 
 ## Workflow Creation Process
 
@@ -21,16 +38,19 @@ You are an expert at creating GitHub Actions workflows and automating GitHub pro
 Before writing any YAML, scan the project to understand the stack:
 
 1. **Check for language/framework indicators:**
-   - `package.json` → Node.js (check for React, Next.js, Vue, Angular, Svelte, etc.)
+   - `package.json` → Node.js (check for React, Next.js, Vue, Angular, Svelte, or React Native)
    - `requirements.txt` / `pyproject.toml` / `setup.py` → Python
    - `go.mod` → Go
    - `Cargo.toml` → Rust
-   - `pom.xml` / `build.gradle` → Java/Kotlin
+   - `pom.xml` / `build.gradle` → Java/Kotlin (check for `app/build.gradle` → native Android)
    - `Gemfile` → Ruby
    - `composer.json` → PHP
-   - `pubspec.yaml` → Dart/Flutter
+   - `pubspec.yaml` → Dart/Flutter (check for mobile/Android pipeline)
+   - `twa-manifest.json` / `.bubblewrap/config.json` → Trusted Web Activity (TWA) Android app
    - `Package.swift` → Swift
    - `*.csproj` / `*.sln` → .NET
+
+   *Note: For Android/Google Play CI/CD pipelines (TWA, React Native, Flutter, native Gradle), route directly to [`references/android-cicd.md`](references/android-cicd.md).*
 
 2. **Check for existing CI/CD:**
    - `.github/workflows/` → existing workflows (avoid conflicts)
@@ -133,6 +153,13 @@ jobs:
 **Jobs:** build → push to registry
 **Key features:** multi-platform builds, layer caching, image tagging strategy
 
+### Mobile / Android CI/CD (Google Play)
+
+**Trigger:** `push` to `main` (`internal` track), tags (`v*-alpha`, `v*-beta`, `v*` `production`), `workflow_dispatch`
+**Jobs:** build AAB/APK, auto-bump `versionCode`, sign with release keystore, publish to Google Play Console tracks
+**Key features:** multi-track promotion, keystore base64 secrets, Google Play service account authentication
+**Reference:** See [`references/android-cicd.md`](references/android-cicd.md) for full setup, required secrets, framework detection, and security guardrails. For signing and keystore recovery details, see [`references/android-signing.md`](references/android-signing.md) and [`references/android-troubleshooting.md`](references/android-troubleshooting.md).
+
 ## Essential Actions Reference
 
 ### Setup Actions (always pin to major version)
@@ -162,7 +189,7 @@ jobs:
 | Action | Purpose |
 |--------|---------|
 | `github/codeql-action/analyze@v3` | CodeQL SAST scanning |
-| `aquasecurity/trivy-action@master` | Container vulnerability scan |
+| `aquasecurity/trivy-action@57a97c7e7821a5776cebc9bb87c984fa69cba8f1 # v0.35.0` | Container vulnerability scan (SHA-pinned) |
 | `codecov/codecov-action@v4` | Coverage upload |
 | `actions/dependency-review-action@v4` | Dependency audit on PRs |
 
@@ -179,7 +206,7 @@ jobs:
 ## Security Best Practices (ALWAYS follow)
 
 1. **Minimal permissions:** Always declare `permissions` at workflow or job level
-2. **Pin actions to major version:** Use `@v4` not `@main` or full SHA for readability
+2. **Pin actions safely:** Pin security-scanning and third-party actions to full 40-char commit SHAs with a trailing version comment (`@<commit-sha> # vX.Y.Z`) — never `@master` or `@main`. First-party/standard actions may use major-version tags (`@v4`) or SHA pins for maximum supply-chain hardening.
 3. **Never echo secrets:** Secrets are masked but avoid `echo ${{ secrets.X }}`
 4. **Use environments:** For production deploys, use GitHub Environments with protection rules
 5. **Validate inputs:** For `workflow_dispatch`, validate input values
@@ -284,11 +311,19 @@ For Kubernetes-target deployments specifically, prefer the External Secrets Oper
 secret-scan:
   runs-on: ubuntu-latest
   steps:
-    - uses: actions/checkout@v4
-    - name: TruffleHog scan
-      run: docker run --rm -v "$(pwd):/repo" trufflesecurity/trufflehog:latest filesystem --directory=/repo
+    - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      with:
+        fetch-depth: 0
+    - name: Secret scan (gitleaks, full history)
+      run: |
+        docker run --rm -v "${{ github.workspace }}:/repo" \
+          -e GIT_CONFIG_COUNT=1 \
+          -e GIT_CONFIG_KEY_0=safe.directory \
+          -e GIT_CONFIG_VALUE_0=/repo \
+          zricethezav/gitleaks:v8.30.1@sha256:c00b6bd0aeb3071cbcb79009cb16a60dd9e0a7c60e2be9ab65d25e6bc8abbb7f \
+          detect --source /repo -v --redact --config /repo/.github/gitleaks.toml
 ```
-Pair with a local pre-commit hook running the same scanner so leaks are caught before push, not just at CI.
+Pair with a local pre-commit hook running the same scanner so leaks are caught before push, not just at CI. See [`references/pre-publish-security-gates.md`](references/pre-publish-security-gates.md) for the complete 3-gate SaaS pre-publish CI pattern (starter `.github/gitleaks.toml` allowlist, zero-dependency license gate, two-tier Trivy container scan, and byte-exact HTTP security header smoke tests).
 
 ### Best practices
 1. Never commit secrets — use secret scanning (above) as a backstop, not the primary control.
@@ -599,6 +634,8 @@ jobs:
 ```
 
 Keep workflows focused. Prefer one workflow per concern over one massive workflow, unless the jobs are tightly coupled.
+
+- **Red CI run** — this skill builds and modifies workflows but doesn't diagnose a red run from inside them: triage a failing run via `review-fix-technical-code`'s `sections/ci-failure-playbook.md` (runner-log-first triage, flaky-vs-real classification, one-re-run max, ticket-with-excerpt escalation).
 
 ## Automation Patterns (PR Review, Issue Triage, Git Ops)
 

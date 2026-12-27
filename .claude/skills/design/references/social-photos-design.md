@@ -24,7 +24,7 @@ Design social media images via HTML/CSS rendering + screenshot export. Orchestra
 
 ### Step 1: Activate Project Management
 
-Invoke `project-management` skill to create persistent TODO tasks via Claude's native task orchestration. Break down into:
+Invoke `project-management` skill to create persistent TODO tasks via the harness's native task orchestration. Break down into:
 - Requirement analysis task
 - Idea generation task(s)
 - HTML design task(s) — can parallelize per size/variant
@@ -327,4 +327,3 @@ This sub-skill handles social media image design only. Does NOT handle:
 - Animation/motion graphics
 - Print production files (CMYK, bleed)
 - Direct social media posting/scheduling
-- AI image generation (use `ai-artist` skill for that)

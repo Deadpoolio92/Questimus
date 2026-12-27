@@ -56,7 +56,7 @@ scripts defaulted to
 ## Prerequisites
 
 - `node` for the `.cjs` token/brand scripts.
-- `GEMINI_API_KEY` only if you generate brand mood imagery (optional).
+- Provider credential only if you generate brand mood imagery (optional; see the SKILL.md Prerequisites section).
 - The token scripts read/write files **relative to the project root** (cwd),
   so run them from the project root.
 

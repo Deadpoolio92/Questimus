@@ -1,7 +1,7 @@
 # /design — logo mode
 
 Logo design and AI generation from a 55-style / 55-palette / 55-industry
-knowledge base, with Gemini image models for generation. Merged from the
+knowledge base, with the configured image provider for generation. Merged from the
 original umbrella's Logo section plus `references/logo-*.md` and
 the `scripts/logo/` (search / generate / core) scripts.
 
@@ -43,7 +43,7 @@ must point under `design/`.
 
 ## Prerequisites
 
-- `GEMINI_API_KEY` set; `python -m pip install google-genai pillow`.
+- provider config set (see the SKILL.md Prerequisites section).
 - Use `python` (Windows) / `python3` (macOS/Linux). If a script fails,
   fix it directly rather than working around it.
 - **Always generate output logos on a white background.**
@@ -150,7 +150,7 @@ Useful flags:
 | `--style` | 18 style modifiers (below) | — |
 | `--industry` | 10 industry prompts (below) | — |
 | `--output` / `--output-dir` | single file / batch dir | timestamped file / `./<brand>_logos` |
-| `--pro` | Pro model `gemini-3-pro-image-preview` | Flash `gemini-2.5-flash-image` |
+| `--pro` | Pro model (`DESIGN_IMAGE_PRO_MODEL`) | fast model (`DESIGN_IMAGE_MODEL`) |
 | `--aspect-ratio` | `1:1` (default), `16:9`, `9:16`, `4:3`, `3:4` | `1:1` |
 | `--batch` | number of variants | — |
 | `--list-styles` / `--list-industries` | print the tables | — |
@@ -231,7 +231,7 @@ or the project's `assets/logos/` folder.
 | Script | Purpose |
 |---|---|
 | `scripts/logo/search.py` | search styles/colors/industries; `--design-brief` |
-| `scripts/logo/generate.py` | Gemini logo generation (flash/pro, batch, aspect) |
+| `scripts/logo/generate.py` | provider logo generation (fast/pro config, batch, aspect) |
 | `scripts/logo/core.py` | BM25 engine over `data/logo/*.csv` |
 
 Data tables: `data/logo/styles.csv`, `data/logo/colors.csv`,

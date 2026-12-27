@@ -95,9 +95,9 @@ HTML design rules:
 - **Typography floor** — ≥48px headline, ≥24px body at 1080px width.
 
 If the concept needs a photographic or illustrative background, generate it
-with this skill's own Gemini recipe (same as banner mode): Flash
-`gemini-2.5-flash-image` for backgrounds/patterns, Pro
-`gemini-3-pro-image-preview` for hero/product visuals, prompt always ends
+with this skill's own generation recipe (same as banner mode): the fast
+model (`DESIGN_IMAGE_MODEL`) for backgrounds/patterns, the pro model
+(`DESIGN_IMAGE_PRO_MODEL`) for hero/product visuals, prompt always ends
 "no text, no letters, no words" since text is overlaid in HTML.
 
 ### 4. Export screenshots
@@ -242,7 +242,7 @@ never delete.
 |---|---|
 | `scripts/tokens/inject-brand-context.cjs` | inject brand colors/type/voice into the HTML compositions |
 | `scripts/tokens/extract-colors.cjs` | verify exported PNG colors against the brand palette |
-| Inline Gemini recipe (this section) | generate photographic/illustrative backgrounds (flash/pro) |
+| Inline provider recipe (this section) | generate photographic/illustrative backgrounds (fast/pro config) |
 | Export (Playwright / Chrome CLI / Chrome MCP) | exact-size retina PNG capture (generic headless-browser steps) |
 
 ## Inputs

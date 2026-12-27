@@ -277,7 +277,7 @@ Official: https://marketplace.visualstudio.com/items?itemName=marp-team.marp-vsc
 
 ### Enable
 
-Write in Markdown file front matter:
+write in Markdown file front matter:
 
 ```markdown
 ---

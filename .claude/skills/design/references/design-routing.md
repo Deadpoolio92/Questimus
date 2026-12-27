@@ -11,11 +11,13 @@ dispatch"); modes pipeline when a request spans them (logo → CIP → deck).
 | brand | Brand identity, voice, assets | `sections/brand.md` + `references/brand/` (11 + brand-voice/ 6) + `scripts/tokens/` |
 | design-system | Token architecture, specs | `sections/design-system.md` + `references/design-system/` (7) + `scripts/tokens/` |
 | frontend | Component implementation (shadcn/Tailwind) | `sections/frontend.md` + `references/ui-styling/` (7) + `scripts/shadcn_add.py`, `tailwind_config_gen.py` |
+| mockup | Single screens, pages, dashboards (HTML mockups → settle) | `sections/mockup.md` |
+| user-scroll-optimization | Scroll-driven landing site: page grammar, fingerprint-gated journey, feel curve, engine, verification | `sections/user-scroll-optimization.md` + `references/user-scroll-optimization/` + `scripts/user-scroll-optimization/` + `assets/user-scroll-optimization/` |
 | logo | AI logo generation (55 styles / 55 palettes / 55 industries) | `sections/logo.md` + `references/logo-*.md` + `scripts/logo/` |
 | cip | Corporate Identity Program (50 deliverables) | `sections/cip.md` + `references/cip-*.md` + `scripts/cip/` |
 | presentation | HTML presentations with Chart.js | `sections/presentation.md` + `references/slides-*.md` + `scripts/slides/` |
 | banner | Banners for social, ads, web, print (22 styles) | `sections/banner.md` + `references/banner-sizes-and-styles.md` |
-| icon | SVG icon generation (15 styles, Gemini 3.1 Pro) | `sections/icon.md` + `references/icon-design.md` + `scripts/icon/` |
+| icon | SVG icon generation (15 styles, configured text model) | `sections/icon.md` + `references/icon-design.md` + `scripts/icon/` |
 | social-photos | Multi-platform post images | `sections/social-photos.md` + `references/social-photos-design.md` |
 | canvas | Poster / art / print / magazine page | `sections/canvas.md` + `references/ui-styling/canvas-design-system.md` |
 | theme | Deck theme presets | `sections/theme.md` + `templates/themes/` (10) + `templates/theme-showcase.pdf` |
@@ -58,7 +60,7 @@ dispatch"); modes pipeline when a request spans them (logo → CIP → deck).
 ### Logo Design Tasks
 **→ `/design logo`**
 
-- Create logos with AI (Gemini Flash/Pro)
+- Create logos with the configured image provider (fast/pro config)
 - Search logo styles, color palettes, industry guidelines
 - Generate design briefs
 - Explore 55 styles (minimalist, vintage, luxury, geometric, etc.)
@@ -68,7 +70,7 @@ dispatch"); modes pipeline when a request spans them (logo → CIP → deck).
 
 - Generate CIP deliverables (business cards, letterheads, signage, vehicles, apparel)
 - Create CIP briefs with industry/style analysis
-- Generate mockups with/without logo (Gemini Flash/Pro)
+- Generate mockups with/without logo (fast/pro config)
 - Render HTML presentations from CIP mockups
 
 ### Presentation Tasks
@@ -91,7 +93,7 @@ dispatch"); modes pipeline when a request spans them (logo → CIP → deck).
 ### Icon Design Tasks
 **→ `/design icon`**
 
-- Generate SVG icons with AI (Gemini 3.1 Pro Preview)
+- Generate SVG icons with the configured text model
 - Batch icon variations in multiple styles
 - Multi-size export (16px, 24px, 32px, 48px)
 - 15 styles: outlined, filled, duotone, rounded, sharp, gradient, etc.

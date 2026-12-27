@@ -5,6 +5,7 @@ allowed-tools:
   - Bash
   - Read
   - AskUserQuestion
+harness: universal
 ---
 
 # graphify — navigate the codebase via its knowledge graph
@@ -30,11 +31,9 @@ symbol, or fall back to normal search (that's fine).
 
 ## Maintenance
 
-- **No graph yet?** (`graphify-out/` missing): run `graphify extract .` —
-  code-only corpora need no LLM/API key. If the repo has many non-code docs,
-  extraction will ask for an LLM backend — in that case extract anyway (code
-  is processed locally; doc extraction failing/skipped is acceptable) or ask
-  the user. **Never configure an LLM backend without asking.**
+- **No graph yet?** (`graphify-out/` missing): run `graphify extract . --code-only` —
+  skips non-code files, so repos with many docs need no LLM backend. **Never
+  configure an LLM backend without asking.**
 - **After significant code changes:** `graphify update .` (also LLM-free).
 - Keep `graphify-out/` in `.gitignore`.
 
@@ -45,5 +44,5 @@ symbol, or fall back to normal search (that's fine).
   upstream installers.
 - Cross-repo graph merging (`graphify global add`) only on explicit user
   request.
-- If `graphify` is not on PATH: `uv tool install graphifyy==0.9.5` (ask
+- If `graphify` is not on PATH: `uv tool install graphifyy==0.9.61` (ask
   first — global install).

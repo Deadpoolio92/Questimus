@@ -20,8 +20,18 @@ Beyond the decision-tree in `references/patterns/security-testing.md` and auth-m
 
 ### Common pitfalls
 - **Hardcoded/weak JWT secrets** — load from environment, require a strong (256-bit+) random secret, fail startup if absent.
-- **Weak password policy** — enforce length + character-class minimums, or a strength scorer (e.g., zxcvbn) rather than a naive regex alone.
+- **Weak password policy** — prefer NIST SP 800-63B length + breach-checking over composition rules (below).
 - **Authentication without authorization** — a route that checks `authenticateToken` but never verifies the resource owner or role is still exploitable.
+
+### Auth Hardening (Password Policy, Secret Redaction & Fail-Closed Errors)
+
+1. **Single-sourced NIST `13..72` password bounds (no composition rules):** Define `AUTH_MIN_PASSWORD_LENGTH = 13` and `AUTH_MAX_PASSWORD_LENGTH = 72` (conservative bcrypt/scrypt byte ceiling) in one shared module consumed by auth config, invite-accept flows, and UI `maxLength` attributes. Avoid arbitrary symbol/uppercase composition rules (which drive predictable patterns).
+2. **Fail-closed HIBP breach check:** Query `https://api.pwnedpasswords.com/range/${sha1Prefix5}` with `Add-Padding: true` and a strict timeout (e.g., `AbortSignal.timeout(5000)`), matching the remaining hash suffix locally (k-anonymity). **Fail closed** on network timeout or non-2xx status — block account/password creation rather than silently skipping the breach check.
+3. **Auth instance secret redaction & narrow facade:** Frameworks like `better-auth` attach `options` (containing secrets) and `$context` directly on the instance as enumerable properties:
+   - Mark `options` and `$context` `enumerable: false` via `Object.defineProperty` (blocks `console.log`/`util.inspect` and `{ ...instance }` spread, which ignore `toJSON`).
+   - Also define a non-enumerable `toJSON` returning `{ ...instance, options: "[REDACTED]" }` as defense-in-depth for `JSON.stringify`.
+   - Expose only a narrow `getAuth(): { handler, api }` facade to application callers (keep raw instance access test-only), disable verbose auth framework error logging on unauthenticated endpoints (`logger: { disabled: true }`, `onAPIError: { throw: true }`), and mark server-owned fields like `role` with `input: false`.
+4. **Fail-closed `getAuthErrorStatus()` mapping:** Extract numeric `statusCode`/`status` (`100..599`) and normalized uppercase status-name strings symmetrically; if an error looks like an `APIError`, has an object `body`, or is an `Error` instance with a missing or unrecognized status, **fail closed to `500`** so raw backend failures are routed to server error boundaries rather than leaked to client forms.
 
 ### OWASP API Security Top 10 (reference checklist)
 Broken Object Level Authorization · Broken Authentication · Broken Object Property Level Authorization · Unrestricted Resource Consumption · Broken Function Level Authorization · Unrestricted Access to Sensitive Business Flows · SSRF · Security Misconfiguration · Improper Inventory Management · Unsafe Consumption of APIs.

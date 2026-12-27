@@ -1,12 +1,12 @@
 # Icon Design Reference
 
-AI-powered SVG icon generation using Gemini 3.1 Pro Preview. 15 styles, 12 categories, multi-size export.
+AI-powered SVG icon generation using the configured text model (provider-agnostic). 15 styles, 12 categories, multi-size export.
 
 ## Scripts
 
 | Script | Purpose |
 |--------|---------|
-| `scripts/icon/generate.py` | Generate SVG icons with Gemini 3.1 Pro Preview |
+| `scripts/icon/generate.py` | Generate SVG icons with the configured text model |
 
 ## Commands
 
@@ -102,7 +102,7 @@ python3 <this skill's own deployed folder>/scripts/icon/generate.py --list-categ
 
 ## Model
 
-- **gemini-3.1-pro-preview**: Best thinking, token efficiency, factual consistency
+- **Configured text model (`DESIGN_LLM_MODEL`)**: strong instruction following, good SVG output, factual consistency
 - Text-only output (SVG is XML text) — no image generation API needed
 - Supports structured output for consistent SVG formatting
 
@@ -117,6 +117,6 @@ python3 <this skill's own deployed folder>/scripts/icon/generate.py --list-categ
 ## Setup
 
 ```bash
-export GEMINI_API_KEY="your-key"
-pip install google-genai
+export DESIGN_API_KEY='your-key'  # google provider: Google AI key (see SKILL.md Prerequisites)
+# no pip installs needed - generators are stdlib-only
 ```

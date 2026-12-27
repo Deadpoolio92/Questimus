@@ -16,7 +16,7 @@ harness: universal
 |-----------|------|
 | **SRP** | Single Responsibility - each function/class does ONE thing |
 | **DRY** | Don't Repeat Yourself - extract duplicates, reuse |
-| **KISS** | Keep It Simple - simplest solution that works |
+| **KISS** | Keep It Simple — simplest solution that fully solves the problem (covers high-likelihood edge cases and never overrides structural safety limits like the function/arg rules below or dependent-file updates) |
 | **YAGNI** | You Aren't Gonna Need It - don't build unused features |
 | **Boy Scout** | Leave code cleaner than you found it |
 

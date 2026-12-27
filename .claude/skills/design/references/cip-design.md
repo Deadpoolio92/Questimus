@@ -1,13 +1,13 @@
 # CIP Design Reference
 
-Corporate Identity Program design with 50+ deliverables, 20 styles, 20 industries. Generate mockups with Gemini Nano Banana (Flash/Pro).
+Corporate Identity Program design with 50+ deliverables, 20 styles, 20 industries. Generate mockups with the configured image provider (fast/pro config).
 
 ## Scripts
 
 | Script | Purpose |
 |--------|---------|
 | `scripts/cip/search.py` | Search deliverables, styles, industries; generate CIP briefs |
-| `scripts/cip/generate.py` | Generate CIP mockups with Gemini (Flash/Pro) |
+| `scripts/cip/generate.py` | Generate CIP mockups with the configured image provider (fast/pro model config) |
 | `scripts/cip/render-html.py` | Render HTML presentation from CIP mockups |
 | `scripts/cip/core.py` | BM25 search engine for CIP data |
 
@@ -63,8 +63,8 @@ python3 <this skill's own deployed folder>/scripts/cip/render-html.py --brand "T
 
 ## Models
 
-- `flash` (default): `gemini-2.5-flash-image` - Fast, cost-effective
-- `pro`: `gemini-3-pro-image-preview` - Quality, 4K text rendering
+- fast (default): model id from DESIGN_IMAGE_MODEL
+- pro: model id from DESIGN_IMAGE_PRO_MODEL (quality, 4K text)
 
 ## Deliverable Categories
 
@@ -116,6 +116,6 @@ python3 <this skill's own deployed folder>/scripts/cip/render-html.py --brand "T
 ## Setup
 
 ```bash
-export GEMINI_API_KEY="your-key"
-pip install google-genai pillow
+export DESIGN_API_KEY='your-key'  # google provider: Google AI key
+# no pip installs needed (pillow only for --logo image editing)
 ```

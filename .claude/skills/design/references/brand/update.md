@@ -37,7 +37,7 @@ If the ask tool is unavailable, ask the same question in plain text and wait for
 
 ### Step 2: Update Brand Guidelines
 
-Edit `design/brand-guidelines.md`:
+Update `design/brand-guidelines.md`:
 
 1. **Quick Reference table** - Update color names and hex codes
 2. **Brand Concept section** - Update theme name and description

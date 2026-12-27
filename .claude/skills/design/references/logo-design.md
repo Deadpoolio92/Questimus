@@ -1,13 +1,13 @@
 # Logo Design Reference
 
-AI-powered logo design with 55 styles, 55 color palettes, 55 industry guides. Uses Gemini image models (Flash `gemini-2.5-flash-image` / Pro `gemini-3-pro-image-preview`).
+AI-powered logo design with 55 styles, 55 color palettes, 55 industry guides. Uses the configured image provider (fast/pro model ids from provider config).
 
 ## Scripts
 
 | Script | Purpose |
 |--------|---------|
 | `scripts/logo/search.py` | Search styles, colors, industries; generate design briefs |
-| `scripts/logo/generate.py` | Generate logos with Gemini Nano Banana |
+| `scripts/logo/generate.py` | Generate logos with the configured image provider |
 | `scripts/logo/core.py` | BM25 search engine for logo data |
 
 ## Commands
@@ -87,6 +87,6 @@ Options: `--style`, `--industry`, `--prompt`
 ## Setup
 
 ```bash
-export GEMINI_API_KEY="your-key"
-pip install google-genai
+export DESIGN_API_KEY='your-key'  # google provider: Google AI key (see SKILL.md Prerequisites)
+# no pip installs needed - generators are stdlib-only (pillow only for CIP --logo)
 ```

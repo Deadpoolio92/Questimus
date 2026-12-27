@@ -3,7 +3,7 @@
 Banner, cover, header, hero, and ad design across social, display, web, and
 print — 22 art-direction styles, exact-size export. Unifies the original
 umbrella's Banner section with the former `banner-design` skill into one
-workflow: art direction → HTML/CSS composition → Gemini visuals → exact-size
+workflow: art direction → HTML/CSS composition → provider-generated visuals → exact-size
 PNG export → side-by-side iteration.
 
 ## When you use (entry triggers)
@@ -45,8 +45,7 @@ time-sensitive campaigns `{YYMMDD}-{style}-{size}.png`.
 
 ## Prerequisites
 
-- For Gemini visuals: `GEMINI_API_KEY` set, `python -m pip install
-  google-genai pillow`.
+- For provider-generated visuals: set the provider config (see the SKILL.md Prerequisites section).
 - `python` (Windows) / `python3` (macOS/Linux).
 - Screenshot export needs a headless browser — Playwright (npm) or the
   Chrome browser binary (CLI below). All export instructions here are
@@ -82,43 +81,24 @@ target dimensions:
 4. Apply the design rules (safe zones, one CTA, max 2 typefaces,
    4.5:1 contrast).
 
-**Generate the visual elements with this skill's own Gemini recipe.** For
+**Generate the visual elements with this skill's own generation recipe.** For
 backgrounds, patterns, hero visuals, or product shots:
 
-```python
-# Inline recipe — paste into a python script (scripts/ are .cjs/.py per mode;
-# this is a plain SDK call, not a bundled file)
-from google import genai
-from google.genai import types
-import os
-
-client = genai.Client(api_key=os.environ["GEMINI_API_KEY"])
-model = "gemini-2.5-flash-image"          # flash: backgrounds, patterns, fast A/B
-# model = "gemini-3-pro-image-preview"   # pro: hero illustrations, 4K detail
-
-resp = client.models.generate_content(
-    model=model,
-    contents="No text, no letters, no words. [full visual description — "
-             "style, lighting, mood, palette, composition]",
-    config=types.GenerateContentConfig(
-        response_modalities=["IMAGE", "TEXT"],
-        image_config=types.ImageConfig(aspect_ratio="16:9"),  # match platform
-    ),
-)
-for part in resp.candidates[0].content.parts:
-    if getattr(part, "inline_data", None):
-        with open("design/state/banner-bg.png", "wb") as f:
-            f.write(part.inline_data.data)
+```bash
+# Inline provider recipe - one CLI call, config from env (see SKILL.md Prerequisites)
+# fast model via DESIGN_IMAGE_MODEL; add --pro for the pro model (DESIGN_IMAGE_PRO_MODEL)
+# aspect ratio via --aspect (1:1, 16:9, 9:16, 4:3, 3:4)
+python scripts/provider.py --prompt "No text, no letters, no words. [full visual description - style, lighting, mood, palette, composition]" --aspect 16:9 --output design/state/banner-bg.png
 ```
 
 Model choice:
 
-| Use case | Model | Notes |
+| Use case | Model config | Notes |
 |---|---|---|
-| Backgrounds, gradients, patterns | Flash `gemini-2.5-flash-image` | 2K, fast |
-| Hero illustrations, product shots | Pro `gemini-3-pro-image-preview` | 4K, detailed |
-| Photorealistic scenes, complex art | Pro | best quality |
-| Quick iterations, A/B variants | Flash | fast |
+| Backgrounds, gradients, patterns | fast (default) `DESIGN_IMAGE_MODEL` | fast, 2K |
+| Hero illustrations, product shots | pro `DESIGN_IMAGE_PRO_MODEL` | detailed |
+| Photorealistic scenes, complex art | pro | best quality |
+| Quick iterations, A/B variants | fast (default) | fast |
 
 Aspect ratios to match the platform: `1:1`, `16:9`, `9:16`, `3:4`, `4:3`,
 `2:3`, `3:2`. Twitter header ≈ 3:1 (use 3:2 crop), Instagram story = 9:16.
@@ -267,7 +247,7 @@ gaming, events.
 |---|---|
 | `scripts/tokens/inject-brand-context.cjs` | inject brand colors/type/voice into the HTML composition |
 | `scripts/tokens/extract-colors.cjs` | verify exported banner colors against the brand palette |
-| Inline Gemini recipe (this section) | generate background/hero visuals (flash/pro) |
+| Inline provider recipe (this section) | generate background/hero visuals (fast/pro, config-driven) |
 
 ## Inputs
 

@@ -42,7 +42,7 @@ The universal Consult → Explore → Build skeleton (SKILL.md) applies. Mechani
 
 6. **Write `design/DESIGN.md`** (before any screen) with: product context, aesthetic direction + mood + reference sites, typography (per-role faces + modular scale), color (approach + hex + semantic + dark-mode strategy), spacing (base 4/8px + density + scale), layout (approach + grid + max width + radius), motion (approach + easing + duration), and a Decisions Log table (date | decision | rationale). Where the generated design system comes from the intelligence engine, see Scripts below.
 7. **Optional preview page** (`design/state/preview.html`): dogfood the system — fonts in their proposed roles, color swatches + sample components (primary/secondary/ghost buttons, cards, inputs, alerts), 2–3 realistic product layouts (dashboard table + sidebar; hero + features + testimonial + CTA; form with validation states), light/dark toggle via CSS variables. Local fonts only. If a headless environment can't open it, tell the user the path.
-8. **Update the project's CLAUDE.md** (or the existing design note): "Always read DESIGN.md before visual/UI decisions. Flag any deviation in QA."
+8. **Update the project's memory file** (CLAUDE.md on Claude Code; AGENTS.md on DSH/Antigravity/Gemini - or the existing design note): "Always read DESIGN.md before visual/UI decisions. Flag any deviation in QA."
 
 ### 2. Explore — direction-finding (2–4 HTML variants)
 

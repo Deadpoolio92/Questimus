@@ -1,7 +1,7 @@
 # /design — cip mode
 
 Corporate Identity Program design: 50+ deliverables, 20 styles, 20
-industries, with Gemini-generated mockups (Flash/Pro) and a single-file
+industries, with provider-generated mockups (fast/pro image models) and a single-file
 HTML presentation. Merged from the original umbrella's built-in CIP section
 plus `references/cip-*.md` and `scripts/cip/` (search / generate /
 render-html / core).
@@ -46,7 +46,7 @@ Never `<harness-config-dir>/designs/`, never a random cwd dump. Point `--output`
 
 ## Prerequisites
 
-- `GEMINI_API_KEY` set; `python -m pip install google-genai pillow`.
+- provider config set (see the SKILL.md Prerequisites section; pillow only for --logo image editing).
 - `python` (Windows) / `python3` (macOS/Linux). Fix failing scripts
   directly.
 - If no logo exists, run **logo mode** first and reuse its PNG.
@@ -152,8 +152,7 @@ without calling the API; `--json` outputs structured results.
 | `--model` | `flash` (default) or `pro` | flash |
 | `--ratio` | aspect ratio | 1:1 |
 
-Models: flash `gemini-2.5-flash-image` (fast, cost-effective); pro
-`gemini-3-pro-image-preview` (quality, 4K text).
+Models: fast (default) and pro - ids from provider config (DESIGN_IMAGE_MODEL / DESIGN_IMAGE_PRO_MODEL).
 
 ### 4. Render the HTML presentation
 
@@ -226,7 +225,7 @@ amateur, clipart, cartoon, illustration, watermark`.
 | Script | Purpose |
 |---|---|
 | `scripts/cip/search.py` | search deliverables/styles/industries/mockups; `--cip-brief` |
-| `scripts/cip/generate.py` | Gemini mockup generation (text-only or with logo) |
+| `scripts/cip/generate.py` | provider mockup generation (with or without logo) |
 | `scripts/cip/render-html.py` | single-file HTML presentation from mockup PNGs |
 | `scripts/cip/core.py` | BM25 engine over `data/cip/*.csv` |
 

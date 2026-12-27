@@ -1,6 +1,6 @@
 ---
 name: design
-description: "One design creation umbrella: mockups, frontend UI, brand identity, design tokens/systems, logos (Gemini), corporate identity programs (CIP), SVG icon sets, banners, social photos, canvas/poster art, themes, HTML presentations, GIFs, UX copy, design handoff, and design-to-code. Every mode runs the same Consult → Explore → Build spine, outputs to design/ with v1/v2 versioning, and validates against the design system. Use when asked to design, mock up, prototype, rebrand, generate a logo/icon/banner/poster, build a design system, create slides, hand off a design, or convert a design to code."
+description: "One design creation umbrella: mockups, frontend UI, brand identity, design tokens/systems, logos, corporate identity programs (CIP), SVG icon sets, banners, social photos, canvas/poster art, themes, HTML presentations, GIFs, UX copy, design handoff, design-to-code, and scroll-driven/scroll-optimized website creation with its own engine and verification. Every mode runs the same Consult → Explore → Build spine, outputs to design/ with v1/v2 versioning, and validates against the design system. Use when asked to design, mock up, prototype, rebrand, generate a logo/icon/banner/poster, build a design system, create slides, hand off a design, convert a design to code, or create a scroll-driven website."
 harness: universal
 argument-hint: "[type] [what to build] [context]"
 metadata:
@@ -20,24 +20,25 @@ PHASE files). Do not read every section on every call.
 
 ## Entry modes — dispatch
 
-| "Design a …" | Mode | Section | Build output |
-|---|---|---|---|
-| mockup / screen / page / dashboard | **mockup** | `sections/mockup.md` | HTML mockup(s) → settle |
-| website / frontend / component / shadcn/Tailwind | **frontend** | `sections/frontend.md` | React + shadcn/Tailwind code |
-| slides / deck / pitch / presentation | **presentation** | `sections/presentation.md` | HTML or Markdown deck |
-| design system / tokens / CSS vars / component specs | **design-system** | `sections/design-system.md` | tokens.json + design-tokens.css |
-| brand / brand voice / guidelines / on-brand copy | **brand** | `sections/brand.md` | brand-guidelines.md + voice |
-| logo | **logo** | `sections/logo.md` | SVG/PNG → settle |
-| corporate identity / CIP | **cip** | `sections/cip.md` | deliverable set + HTML presentation |
-| icon / icon set | **icon** | `sections/icon.md` | SVG set |
-| banner / cover / header / hero / ad | **banner** | `sections/banner.md` | exact-size PNG |
-| social photo / post image | **social-photos** | `sections/social-photos.md` | multi-platform PNG set |
-| poster / art / print / magazine page | **canvas** | `sections/canvas.md` | PNG/PDF |
-| theme / "style my deck" | **theme** | `sections/theme.md` | applied theme |
-| gif / animation | **animation** | `sections/animation.md` | GIF |
-| "convert this Figma/design to code" | **to-code** | `sections/to-code.md` | React code (opt-in, gated) |
-| handoff / spec for engineers | **handoff** | `sections/handoff.md` | spec doc |
-| microcopy / button / error / empty state | **ux-copy** | `sections/ux-copy.md` | copy block |
+| "Design a …"                                                                               | Mode                         | Section                                | Build output                           |
+| ------------------------------------------------------------------------------------------ | ---------------------------- | -------------------------------------- | -------------------------------------- |
+| mockup / screen / page / dashboard                                                         | **mockup**                   | `sections/mockup.md`                   | HTML mockup(s) → settle                |
+| scroll-driven website / website optimized for user scroll / parallax-scroll / scroll-story | **user-scroll-optimization** | `sections/user-scroll-optimization.md` | plan + grammar → engine build → verify |
+| website / frontend / component / shadcn/Tailwind                                           | **frontend**                 | `sections/frontend.md`                 | React + shadcn/Tailwind code           |
+| slides / deck / pitch / presentation                                                       | **presentation**             | `sections/presentation.md`             | HTML or Markdown deck                  |
+| design system / tokens / CSS vars / component specs                                        | **design-system**            | `sections/design-system.md`            | tokens.json + design-tokens.css        |
+| brand / brand voice / guidelines / on-brand copy                                           | **brand**                    | `sections/brand.md`                    | brand-guidelines.md + voice            |
+| logo                                                                                       | **logo**                     | `sections/logo.md`                     | SVG/PNG → settle                       |
+| corporate identity / CIP                                                                   | **cip**                      | `sections/cip.md`                      | deliverable set + HTML presentation    |
+| icon / icon set                                                                            | **icon**                     | `sections/icon.md`                     | SVG set                                |
+| banner / cover / header / hero / ad                                                        | **banner**                   | `sections/banner.md`                   | exact-size PNG                         |
+| social photo / post image                                                                  | **social-photos**            | `sections/social-photos.md`            | multi-platform PNG set                 |
+| poster / art / print / magazine page                                                       | **canvas**                   | `sections/canvas.md`                   | PNG/PDF                                |
+| theme / "style my deck"                                                                    | **theme**                    | `sections/theme.md`                    | applied theme                          |
+| gif / animation                                                                            | **animation**                | `sections/animation.md`                | GIF                                    |
+| "convert this Figma/design to code"                                                        | **to-code**                  | `sections/to-code.md`                  | React code (opt-in, gated)             |
+| handoff / spec for engineers                                                               | **handoff**                  | `sections/handoff.md`                  | spec doc                               |
+| microcopy / button / error / empty state                                                   | **ux-copy**                  | `sections/ux-copy.md`                  | copy block                             |
 
 Rules of dispatch:
 
@@ -48,10 +49,13 @@ Rules of dispatch:
   regardless of mode.
 - **Ask before guessing.** Ambiguous type → one targeted question (purpose /
   platform / audience / style), then proceed.
+- **Scroll beats frontend.** scroll-driven / scroll-optimized / parallax-scroll
+  website requests and scroll-story briefs route to user-scroll-optimization
+  even when frontend tokens also match.
 
 ## Universal workflow — Consult → Explore → Build
 
-Every mode is a trimmed version of this spine. Read `sections/` for the
+Every mode is a trimmed version of this spine — `sections/` holds the
 mode-specific mechanics; the skeleton is always:
 
 ### 1. Consult — design language first, always
@@ -62,6 +66,8 @@ mode-specific mechanics; the skeleton is always:
   `design/DESIGN.md` **before any screen is designed**.
 - Brand-bearing work also checks for `design/brand-guidelines.md` +
   `brand-voice-guidelines.md` and adopts them.
+- No direction yet → skim `references/design-md-inspirations.md` (73 brand
+  starting points; browse its URLs in a browser — never fetch them).
 
 ### 2. Explore — direction-finding (only where direction matters)
 
@@ -136,9 +142,13 @@ the design language files are durable.
 4. **Every artifact passes the gate** for its mode: token validation (when
    tokens exist), the taste gate, and a rendered/visual check before it counts
    as done.
-5. **No CDN at runtime.** Vendored libs only. `GEMINI_API_KEY` env var is the
-   only external credential, used by the Gemini generators (`scripts/logo/`,
-   `scripts/cip/`, `scripts/icon/`). Nothing fetched silently at runtime.
+5. **No CDN at runtime.** Vendored libs only. Generation credentials and model
+   ids come from provider config, never hardcoded: `DESIGN_PROVIDER` (google
+   default | openai for OpenAI-compatible endpoints), `DESIGN_API_KEY`
+   (per-mode overrides `DESIGN_IMAGE_API_KEY`/`DESIGN_LLM_API_KEY`), models
+   `DESIGN_IMAGE_MODEL`/`DESIGN_IMAGE_PRO_MODEL`/`DESIGN_LLM_MODEL` - see
+   Prerequisites. The only keyed runtime calls go to the configured provider's
+   API. Nothing fetched silently at runtime.
 6. **Don't fetch, don't exfiltrate.** No hardcoded URLs fetched at runtime;
    reference docs are for humans, not for HTTP calls.
 7. **Windows first-class.** Use `python` (Windows) or `python3`
@@ -149,9 +159,9 @@ the design language files are durable.
 | Script | Purpose |
 |---|---|
 | `scripts/search/search.py` | BM25 search over the intelligence corpus |
-| `scripts/logo/{search,generate,core}.py` | logo style/color/industry search + Gemini logo gen |
+| `scripts/logo/{search,generate,core}.py` | logo style/color/industry search + provider-configured logo gen |
 | `scripts/cip/{search,generate,render-html,core}.py` | CIP deliverables + mockups + HTML presentation |
-| `scripts/icon/generate.py` | Gemini SVG icon generation (text-output model) |
+| `scripts/icon/generate.py` | SVG icon generation via the configured text model |
 | `scripts/tokens/generate-tokens.cjs` | tokens.json → design-tokens.css |
 | `scripts/tokens/validate-tokens.cjs` | validate token usage in code |
 | `scripts/tokens/sync-brand-to-tokens.cjs` | brand → tokens pipeline |
@@ -160,6 +170,7 @@ the design language files are durable.
 | `scripts/slides/search-slides.py` | slide strategy/layout search |
 | `scripts/gif/gif_builder.py` | GIF assembly (PIL) |
 | `scripts/to-code/coderio-skill.mjs` | Figma → code (opt-in, gated) |
+| `scripts/user-scroll-optimization/` | scroll engine toolchain: workspace, doctor preflight, serve, shoot verify, worldflight assert, encode (`.sh` + `.ps1`) |
 | `scripts/shadcn_add.py`, `scripts/tailwind_config_gen.py` | frontend scaffolding |
 
 ## References
@@ -177,8 +188,10 @@ the design language files are durable.
 | Slides (create/layout/template/copy/strategies) | `references/slides-*.md` |
 | Brand (11 files + brand-voice/ 6) | `references/brand/` |
 | Marp (syntax/themes/advanced) | `references/marp/` |
+| user-scroll-optimization (page grammars, devices, feel curve, taste bans, worlds, worldflight, hero depth, asset budget, verification) | `references/user-scroll-optimization/` |
 | Frontend process + content strategy | `references/design-process.md`, `references/content-strategy.md` |
 | Premium web prompt checklist (15-item gate) + available libraries | `references/premium-web-prompt-checklist.md` |
+| DESIGN.md inspiration catalog (73 brands, getdesign.md; Claude Design + any-agent workflows; URLs display-only) | `references/design-md-inspirations.md` |
 | Design-system references (token architecture, primitive/semantic/component tokens, component specs, states & variants, tailwind integration) | `references/design-system/` |
 | shadcn + Tailwind references (components, theming, accessibility, utilities, responsive, customization) | `references/ui-styling/` |
 | Design tokens starter | `templates/design-tokens-starter.json` |
@@ -187,10 +200,23 @@ the design language files are durable.
 
 ## Prerequisites
 
-- **Python** (`python` on Windows) with `google-genai` + `pillow` for image
-  generation: `python -m pip install google-genai pillow`.
-- **GEMINI_API_KEY** — https://aistudio.google.com/apikey (logo / CIP / icon /
-  social-photos only; all other modes run without it).
+- **Python** (`python` on Windows). The generators use the standard library
+  only; `pillow` is needed only for CIP `--logo` image editing.
+- **Provider config (env vars, loaded from `.env` if present):**
+  `DESIGN_PROVIDER` - `google` (default) or `openai` (any OpenAI-compatible
+  endpoint, e.g. local ollama).
+  `DESIGN_API_KEY` - provider credential (Google AI key for the google
+  provider: https://aistudio.google.com/apikey; none required for local
+  ollama); per-mode overrides `DESIGN_IMAGE_API_KEY` (image generation) and
+  `DESIGN_LLM_API_KEY` (text output).
+  `DESIGN_IMAGE_MODEL` / `DESIGN_IMAGE_PRO_MODEL` - fast/default and pro
+  image model ids; `DESIGN_LLM_MODEL` - text model id (SVG icon output). Set
+  the ids your provider exposes.
+  `DESIGN_OPENAI_BASE_URL` - default http://localhost:11434/v1 (ollama);
+  `DESIGN_GOOGLE_BASE_URL` - default
+  https://generativelanguage.googleapis.com/v1beta (overridable).
+  Example (local ollama): `DESIGN_PROVIDER=openai DESIGN_LLM_MODEL=<model>
+  python scripts/icon/generate.py --prompt "settings gear"`.
 - `node` for the `.cjs` token/brand scripts.
 - `to-code` mode additionally requires `npx coderio` (pinned) — gated, warns
   before running, and it is the only mode that writes application code.

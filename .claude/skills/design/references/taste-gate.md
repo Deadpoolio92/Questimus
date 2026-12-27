@@ -1,6 +1,6 @@
 # Taste gate — anti-slop, taste memory, anti-convergence
 
-Read this file before generating **any** design artifact. It is the shared
+read this file before generating **any** design artifact. It is the shared
 quality bar across every mode. Merged 2026-08-26 from design-html's AI-slop
 blacklist and design-shotgun's taste memory + anti-convergence directive.
 
@@ -71,3 +71,12 @@ clever".
 The taste profile is **transient state** under `design/state/` —
 it biases generation, but is never a deliverable and never survives a settle
 as an artifact.
+
+## 6. Scroll-driven site bans
+
+This gate is the shared anti-slop baseline for every mode. Scroll-driven site
+builds have their own, stricter ship-blocker list (the refuse list, type and
+contrast floors, pacing bans) — see
+`references/user-scroll-optimization/taste.md`. Run that list instead of this
+section when the mode is user-scroll-optimization; this section still applies
+to everything else in the umbrella.

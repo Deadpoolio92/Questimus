@@ -2,16 +2,18 @@
 
 Hardcoded UUIDs (stable per project; re-resolve via the endpoints below if a call 404s).
 
-## States (6)
+## States (8)
 
 | Name | UUID |
 |---|---|
 | Backlog | `887cb4c0-fa30-480c-b599-3cd6f8e5d626` |
+| Deferred | `5b39b03b-93e4-49fd-b942-c8f32d35d2c5` |
+| To Plan | `063a3357-a439-4c6c-9082-918d4b65c97d` |
+| To Execute | `07278787-fe59-4dec-807b-ed72dbf0eb6d` |
 | In Progress | `8e9860fd-7c0e-41b4-8c0e-69d449098819` |
+| Blocked | `8a4f3a34-14cb-4a7e-9312-5020e5add52c` |
 | Done | `a1040f4a-6f41-41f5-87c4-a11deafcc606` |
 | Cancelled | `7be7002b-18f8-496f-a21c-7478a48ce0db` |
-| Blocked | `8a4f3a34-14cb-4a7e-9312-5020e5add52c` |
-| ToDo | `063a3357-a439-4c6c-9082-918d4b65c97d` |
 
 ## Types (3, workspace-level)
 
@@ -21,11 +23,10 @@ Hardcoded UUIDs (stable per project; re-resolve via the endpoints below if a cal
 | Ticket | `27259b7c-9dc4-4788-9aea-80232d81e0df` | default; app reports, backlog, ideas |
 | Design | `1e3bef1b-854e-4964-ad03-1741f776472e` | design/UI-UX work items (e.g. mockup work) |
 
-## Labels
+## Labels (3)
 
 | Name | UUID |
 |---|---|
-| todo | `6d04000c-013d-4d97-a7e4-30adecae7259` |
 | idea | `6d35da07-fbb0-470b-b108-9f7075e170e7` |
 | user-report | `8722eb79-abe3-4258-b333-7575455db691` |
 | verified | `248faccd-ec96-4c89-a324-639e1b569ea9` |

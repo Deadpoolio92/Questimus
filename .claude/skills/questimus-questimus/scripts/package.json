@@ -1,0 +1,8 @@
+{
+  "name": "questimus-questimus-scripts",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node scripts/questimus.test.js"
+  }
+}
