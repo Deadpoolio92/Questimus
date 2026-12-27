@@ -9,3 +9,4 @@ out/
 pnpm-lock.yaml
 storybook-static/
 src/locales/resources.generated.ts
+src/types/keys.generated.ts

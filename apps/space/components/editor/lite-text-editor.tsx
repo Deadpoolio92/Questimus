@@ -13,6 +13,7 @@ import { cn, isCommentEmpty } from "@plane/utils";
 // helpers
 import { getEditorFileHandlers } from "@/helpers/editor.helper";
 // hooks
+import { useUserProfile } from "@/hooks/store/use-user-profile";
 import { useParseEditorContent } from "@/hooks/use-parse-editor-content";
 // plane web imports
 import { useEditorFlagging } from "@/hooks/use-editor-flagging";
@@ -25,6 +26,8 @@ type LiteTextEditorWrapperProps = MakeOptional<
   "disabledExtensions" | "flaggedExtensions" | "getEditorMetaData"
 > & {
   anchor: string;
+  /** Classes for the bordered wrapper, e.g. `border-none p-0` for a read-only comment body. */
+  parentClassName?: string;
   isSubmitting?: boolean;
   showSubmitButton?: boolean;
   workspaceId: string;
@@ -48,6 +51,7 @@ export const LiteTextEditor = React.forwardRef(function LiteTextEditor(
     disabledExtensions: additionalDisabledExtensions = [],
     editable,
     isSubmitting = false,
+    parentClassName,
     showSubmitButton = true,
     workspaceId,
     ...rest
@@ -57,6 +61,9 @@ export const LiteTextEditor = React.forwardRef(function LiteTextEditor(
   }
   // derived values
   const isEmpty = isCommentEmpty(props.initialValue);
+  const {
+    data: { comment_submit_shortcut },
+  } = useUserProfile();
   const editorRef = isMutableRefObject<EditorRefApi>(ref) ? ref.current : null;
   const { liteText: liteTextEditorExtensions } = useEditorFlagging(anchor);
   // parse content
@@ -65,7 +72,7 @@ export const LiteTextEditor = React.forwardRef(function LiteTextEditor(
   });
 
   return (
-    <div className="space-y-3 rounded-sm border border-subtle p-3">
+    <div className={cn("space-y-3 rounded-sm border border-subtle p-3", parentClassName)}>
       <LiteTextEditorWithRef
         ref={ref}
         disabledExtensions={[...liteTextEditorExtensions.disabled, ...additionalDisabledExtensions]}
@@ -80,6 +87,7 @@ export const LiteTextEditor = React.forwardRef(function LiteTextEditor(
         mentionHandler={{
           renderComponent: (props) => <EditorMentionsRoot {...props} />,
         }}
+        submitShortcut={comment_submit_shortcut}
         extendedEditorProps={{}}
         {...rest}
         // overriding the containerClassName to add relative class passed

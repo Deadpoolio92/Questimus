@@ -38,6 +38,7 @@ from rest_framework.permissions import AllowAny, IsAuthenticated
 from .base import BaseAPIView, BaseViewSet
 
 # fetch the space app grouper function separately
+from plane.space.serializer.issue import IssueVoteListPublicSerializer
 from plane.space.utils.grouper import (
     issue_group_values,
     issue_on_results,
@@ -97,11 +98,22 @@ def _comment_in_board_scope(comment_id, project_deploy_board):
     ).exists()
 
 
+def _public_comment_content(data):
+    """Only a comment's content is writable from a public board; actor, access,
+    parent and the other system fields stay server-controlled."""
+    return {key: data[key] for key in ("comment_html", "comment_json") if key in data}
+
+
+# Subscriber, mention and intake relations are not public data, so they are not filterable on a board
+NON_PUBLIC_FILTERS = {"subscriber", "mentions", "intake_status", "inbox_status"}
+
+
 class ProjectIssuesPublicEndpoint(BaseAPIView):
     permission_classes = [AllowAny]
 
     def get(self, request, anchor):
-        filters = issue_filters(request.query_params, "GET")
+        public_params = {k: v for k, v in request.query_params.items() if k not in NON_PUBLIC_FILTERS}
+        filters = issue_filters(public_params, "GET")
         order_by_param = request.GET.get("order_by", "-created_at")
 
         deploy_board = DeployBoard.objects.filter(anchor=anchor, entity_name="project").first()
@@ -263,6 +275,8 @@ class IssueCommentPublicViewSet(BaseViewSet):
                     .filter(project_id=project_deploy_board.project_id)
                     .filter(issue_id=self.kwargs.get("issue_id"))
                     .filter(access="EXTERNAL")
+                    # Only comments on work items the board shows (not draft, archived or triage).
+                    .filter(issue__in=Issue.issue_objects.filter(project_id=project_deploy_board.project_id))
                     .select_related("project")
                     .select_related("workspace")
                     .select_related("issue")
@@ -295,7 +309,7 @@ class IssueCommentPublicViewSet(BaseViewSet):
         if not _issue_in_board_scope(issue_id, project_deploy_board):
             return Response({"error": "Issue not found"}, status=status.HTTP_404_NOT_FOUND)
 
-        serializer = IssueCommentSerializer(data=request.data)
+        serializer = IssueCommentSerializer(data=_public_comment_content(request.data))
         if serializer.is_valid():
             serializer.save(
                 project_id=project_deploy_board.project_id,
@@ -342,16 +356,18 @@ class IssueCommentPublicViewSet(BaseViewSet):
             access="EXTERNAL",
             actor=request.user,
         )
-        serializer = IssueCommentSerializer(comment, data=request.data, partial=True)
+        data = _public_comment_content(request.data)
+        current_instance = json.dumps(IssueCommentSerializer(comment).data, cls=DjangoJSONEncoder)
+        serializer = IssueCommentSerializer(comment, data=data, partial=True)
         if serializer.is_valid():
             serializer.save()
             issue_activity.delay(
                 type="comment.activity.updated",
-                requested_data=json.dumps(request.data, cls=DjangoJSONEncoder),
+                requested_data=json.dumps(data, cls=DjangoJSONEncoder),
                 actor_id=str(request.user.id),
                 issue_id=str(issue_id),
                 project_id=str(project_deploy_board.project_id),
-                current_instance=json.dumps(IssueCommentSerializer(comment).data, cls=DjangoJSONEncoder),
+                current_instance=current_instance,
                 epoch=int(timezone.now().timestamp()),
             )
             return Response(serializer.data, status=status.HTTP_200_OK)
@@ -501,6 +517,7 @@ class CommentReactionPublicViewSet(BaseViewSet):
                     # through the public board, matching create()'s
                     # _comment_in_board_scope check.
                     .filter(comment__access="EXTERNAL")
+                    .filter(comment__issue__in=Issue.issue_objects.filter(project_id=project_deploy_board.project_id))
                     .order_by("-created_at")
                     .distinct()
                 )
@@ -596,15 +613,22 @@ class IssueVotePublicViewSet(BaseViewSet):
     model = IssueVote
     serializer_class = IssueVoteSerializer
 
+    def get_serializer_class(self):
+        if self.action == "list":
+            return IssueVoteListPublicSerializer
+        return IssueVoteSerializer
+
     def get_queryset(self):
         try:
-            project_deploy_board = DeployBoard.objects.get(
-                workspace__slug=self.kwargs.get("anchor"), entity_name="project"
-            )
-            if project_deploy_board.is_votes_enabled:
+            project_deploy_board = DeployBoard.objects.get(anchor=self.kwargs.get("anchor"), entity_name="project")
+            # Only issues the board shows (not draft, archived or triage).
+            if project_deploy_board.is_votes_enabled and _issue_in_board_scope(
+                self.kwargs.get("issue_id"), project_deploy_board
+            ):
                 return (
                     super()
                     .get_queryset()
+                    .select_related("actor")
                     .filter(issue_id=self.kwargs.get("issue_id"))
                     .filter(workspace_id=project_deploy_board.workspace_id)
                     .filter(project_id=project_deploy_board.project_id)

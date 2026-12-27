@@ -26,15 +26,8 @@
     },
     "empty_state": {
       "detail": {
-        "title": "Wählen Sie ein Element, um Details anzuzeigen."
-      },
-      "all": {
-        "title": "Keine zugewiesenen Elemente",
-        "description": "Hier sehen Sie Aktualisierungen zu Ihnen zugewiesenen Elementen."
-      },
-      "mentions": {
-        "title": "Keine Erwähnungen",
-        "description": "Hier sehen Sie Erwähnungen über Sie."
+        "title": "Keine Benachrichtigung ausgewählt",
+        "description": "Wählen Sie eine Benachrichtigung aus, um die Details anzuzeigen."
       }
     },
     "tabs": {
@@ -52,7 +45,15 @@
       "5_days": "5 Tage",
       "1_week": "1 Woche",
       "2_weeks": "2 Wochen",
-      "custom": "Benutzerdefiniert"
+      "custom": "Benutzerdefiniert",
+      "modal": {
+        "title": "Verschiebezeit anpassen",
+        "pick_a_date": "Datum auswählen",
+        "pick_a_time": "Uhrzeit auswählen",
+        "select_date": "Datum auswählen",
+        "select_time": "Uhrzeit auswählen",
+        "no_available_time": "Für dieses Datum ist keine Uhrzeit verfügbar"
+      }
     }
   }
 }

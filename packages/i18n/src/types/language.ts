@@ -24,7 +24,10 @@ export type TLanguage =
   | "ro"
   | "vi-VN"
   | "tr-TR"
-  | "ka-ge";
+  | "ka-ge"
+  | "nl"
+  | "bg"
+  | "sv";
 
 export interface ILanguageOption {
   label: string;

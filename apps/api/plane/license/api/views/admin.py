@@ -5,7 +5,6 @@
 # Python imports
 from urllib.parse import urlencode, urljoin
 import uuid
-from zxcvbn import zxcvbn
 
 # Django imports
 from django.http import HttpResponseRedirect
@@ -34,6 +33,8 @@ from plane.db.models import User, Profile
 from plane.utils.cache import cache_response, invalidate_cache
 from plane.authentication.utils.login import user_login
 from plane.authentication.utils.host import base_host, user_ip
+from plane.authentication.rate_limit import throttle_auth_redirect
+from plane.authentication.utils.password import is_password_strong
 from plane.authentication.adapter.error import (
     AUTHENTICATION_ERROR_CODES,
     AuthenticationException,
@@ -90,6 +91,7 @@ class InstanceAdminEndpoint(BaseAPIView):
 class InstanceAdminSignUpEndpoint(View):
     permission_classes = [AllowAny]
 
+    @throttle_auth_redirect(is_admin=True)
     @invalidate_cache(path="/api/instances/", user=False)
     def post(self, request):
         # Check instance first (outside the transaction — no need to lock yet)
@@ -126,7 +128,18 @@ class InstanceAdminSignUpEndpoint(View):
         first_name = request.POST.get("first_name", False)
         last_name = request.POST.get("last_name", "")
         company_name = request.POST.get("company_name", "")
-        is_telemetry_enabled = request.POST.get("is_telemetry_enabled", True)
+        # Form posts may send "true"/"false" strings; coerce to a real bool so
+        # assignment to Instance.is_telemetry_enabled does not 500 on save.
+        is_telemetry_enabled_raw = request.POST.get("is_telemetry_enabled", True)
+        if isinstance(is_telemetry_enabled_raw, bool):
+            is_telemetry_enabled = is_telemetry_enabled_raw
+        else:
+            is_telemetry_enabled = str(is_telemetry_enabled_raw).strip().lower() in {
+                "1",
+                "true",
+                "yes",
+                "on",
+            }
 
         # return error if the email and password is not present
         if not email or not password or not first_name:
@@ -192,8 +205,7 @@ class InstanceAdminSignUpEndpoint(View):
             )
             return HttpResponseRedirect(url)
         else:
-            results = zxcvbn(password)
-            if results["score"] < 3:
+            if not is_password_strong(password):
                 exc = AuthenticationException(
                     error_code=AUTHENTICATION_ERROR_CODES["PASSWORD_TOO_WEAK"],
                     error_message="PASSWORD_TOO_WEAK",
@@ -269,6 +281,7 @@ class InstanceAdminSignUpEndpoint(View):
 class InstanceAdminSignInEndpoint(View):
     permission_classes = [AllowAny]
 
+    @throttle_auth_redirect(is_admin=True)
     @invalidate_cache(path="/api/instances/", user=False)
     def post(self, request):
         # Check instance first
@@ -320,19 +333,6 @@ class InstanceAdminSignInEndpoint(View):
         # Fetch the user
         user = User.objects.filter(email=email).first()
 
-        # Error out if the user is not present
-        if not user:
-            exc = AuthenticationException(
-                error_code=AUTHENTICATION_ERROR_CODES["ADMIN_USER_DOES_NOT_EXIST"],
-                error_message="ADMIN_USER_DOES_NOT_EXIST",
-                payload={"email": email},
-            )
-            url = urljoin(
-                base_host(request=request, is_admin=True),
-                "?" + urlencode(exc.get_error_dict()),
-            )
-            return HttpResponseRedirect(url)
-
         # Reject bot service accounts (defense-in-depth for the same intent as
         # BOT_USER_LOGIN_FORBIDDEN on the app/space flow). Bots are internal
         # identities that act only via API tokens and must never sign in to the
@@ -340,23 +340,13 @@ class InstanceAdminSignInEndpoint(View):
         # is not reachable today, but the guard closes the path regardless.
         # Reuse ADMIN_AUTHENTICATION_FAILED so no bot-specific admin error code
         # is disclosed to the caller.
-        if user.is_bot:
+        if user is None or user.is_bot:
+            # Burn a hash so a missing account or a bot takes as long as a wrong password
+            make_password(password)
             exc = AuthenticationException(
                 error_code=AUTHENTICATION_ERROR_CODES["ADMIN_AUTHENTICATION_FAILED"],
                 error_message="ADMIN_AUTHENTICATION_FAILED",
                 payload={"email": email},
-            )
-            url = urljoin(
-                base_host(request=request, is_admin=True),
-                "?" + urlencode(exc.get_error_dict()),
-            )
-            return HttpResponseRedirect(url)
-
-        # is_active
-        if not user.is_active:
-            exc = AuthenticationException(
-                error_code=AUTHENTICATION_ERROR_CODES["ADMIN_USER_DEACTIVATED"],
-                error_message="ADMIN_USER_DEACTIVATED",
             )
             url = urljoin(
                 base_host(request=request, is_admin=True),
@@ -370,6 +360,18 @@ class InstanceAdminSignInEndpoint(View):
                 error_code=AUTHENTICATION_ERROR_CODES["ADMIN_AUTHENTICATION_FAILED"],
                 error_message="ADMIN_AUTHENTICATION_FAILED",
                 payload={"email": email},
+            )
+            url = urljoin(
+                base_host(request=request, is_admin=True),
+                "?" + urlencode(exc.get_error_dict()),
+            )
+            return HttpResponseRedirect(url)
+
+        # is_active (only revealed once the password is proven)
+        if not user.is_active:
+            exc = AuthenticationException(
+                error_code=AUTHENTICATION_ERROR_CODES["ADMIN_USER_DEACTIVATED"],
+                error_message="ADMIN_USER_DEACTIVATED",
             )
             url = urljoin(
                 base_host(request=request, is_admin=True),

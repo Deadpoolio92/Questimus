@@ -26,15 +26,8 @@
     },
     "empty_state": {
       "detail": {
-        "title": "Pilih untuk melihat detail."
-      },
-      "all": {
-        "title": "Tidak ada item kerja yang ditugaskan",
-        "description": "Pembaruan untuk item kerja yang ditugaskan kepada Anda dapat dilihat di sini"
-      },
-      "mentions": {
-        "title": "Tidak ada item kerja yang ditugaskan",
-        "description": "Pembaruan untuk item kerja yang ditugaskan kepada Anda dapat dilihat di sini"
+        "title": "Tidak ada notifikasi yang dipilih",
+        "description": "Pilih notifikasi untuk melihat detailnya."
       }
     },
     "tabs": {
@@ -52,7 +45,15 @@
       "5_days": "5 hari",
       "1_week": "1 minggu",
       "2_weeks": "2 minggu",
-      "custom": "Kustom"
+      "custom": "Kustom",
+      "modal": {
+        "title": "Sesuaikan waktu tunda",
+        "pick_a_date": "Pilih tanggal",
+        "pick_a_time": "Pilih waktu",
+        "select_date": "Pilih tanggal",
+        "select_time": "Pilih waktu",
+        "no_available_time": "Tidak ada waktu yang tersedia untuk tanggal ini"
+      }
     }
   }
 }

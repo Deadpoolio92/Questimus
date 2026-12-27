@@ -4,17 +4,17 @@
  * See the LICENSE file for details.
  */
 
-import i18n from "i18next";
+import { createInstance } from "i18next";
 import { initReactI18next } from "react-i18next";
 import ICU from "i18next-icu";
 import resourcesToBackend from "i18next-resources-to-backend";
-import { SUPPORTED_LANGUAGES, FALLBACK_LANGUAGE, LANGUAGE_STORAGE_KEY } from "../constants/language";
+import { FALLBACK_LANGUAGE, LANGUAGE_BY_TAG, LANGUAGE_STORAGE_KEY } from "../constants/language";
 import { NAMESPACES, DEFAULT_NAMESPACE } from "../constants/namespaces";
 import { GENERATED_RESOURCES } from "../locales/resources.generated";
 
 import type { i18n as I18nInstance } from "i18next";
 
-export const i18nInstance: I18nInstance = i18n.createInstance();
+export const i18nInstance: I18nInstance = createInstance();
 
 i18nInstance
   .use(ICU)
@@ -26,9 +26,10 @@ i18nInstance
   // 404s at runtime and every translation key renders raw. Resolving from the
   // bundled map works with any bundler and requires no runtime network access.
   .use(
-    resourcesToBackend((language: string, namespace: string) =>
-      Promise.resolve(GENERATED_RESOURCES[language]?.[namespace] ?? {})
-    )
+    resourcesToBackend((language: string, namespace: string) => {
+      const lng = LANGUAGE_BY_TAG.get(language) ?? language;
+      return Promise.resolve(GENERATED_RESOURCES[lng]?.[namespace] ?? {});
+    })
   );
 
 const initialLng =
@@ -38,7 +39,7 @@ export const initPromise = i18nInstance
   .init({
     lng: initialLng,
     fallbackLng: FALLBACK_LANGUAGE,
-    supportedLngs: SUPPORTED_LANGUAGES.map((l) => l.value),
+    supportedLngs: [...LANGUAGE_BY_TAG.keys()],
     ns: NAMESPACES,
     defaultNS: DEFAULT_NAMESPACE,
     // fallbackNS ensures all namespaces are searched for any key, so components

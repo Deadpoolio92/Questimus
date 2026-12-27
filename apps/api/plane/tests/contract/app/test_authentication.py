@@ -15,6 +15,7 @@ from unittest.mock import patch
 
 from plane.authentication.provider.credentials.magic_code import MagicCodeProvider
 from plane.authentication.rate_limit import AuthenticationThrottle
+from plane.authentication.utils.host import base_host
 from plane.db.models import User
 from plane.settings.redis import redis_instance
 from plane.license.models import Instance
@@ -29,6 +30,11 @@ def _clear_auth_throttle_keys():
     of wiping unrelated cache state.
     """
     cache.delete_pattern("throttle_authentication_*")
+
+
+def _clear_issued(ri, key):
+    """Delete the issued-code counters for a magic key, including the per-IP ones."""
+    ri.delete(*ri.keys(f"{key}:issued*"), f"{key}:issued")
 
 
 @pytest.fixture(autouse=True)
@@ -72,21 +78,6 @@ def django_client():
     """Return a Django test client with User-Agent header for handling redirects"""
     client = Client(HTTP_USER_AGENT="Mozilla/5.0 (X11; Ubuntu; Linux x86_64; rv:15.0) Gecko/20100101 Firefox/15.0.1")
     return client
-
-
-@pytest.fixture(autouse=True)
-def _reset_authentication_throttle():
-    """
-    Reset the shared AuthenticationThrottle bucket around every test in this module.
-
-    All auth endpoints share one per-IP throttle bucket (scope "authentication")
-    and the test client always presents the same IP, so without clearing the cache
-    between tests the request count accumulates across tests and later ones trip
-    RATE_LIMIT_EXCEEDED. Clearing here keeps each test's rate-limit budget isolated.
-    """
-    cache.clear()
-    yield
-    cache.clear()
 
 
 @pytest.mark.contract
@@ -134,6 +125,7 @@ class TestMagicLinkGenerate:
 
         ri = redis_instance()
         ri.delete("magic_user@plane.so")
+        _clear_issued(ri, "magic_user@plane.so")
 
         response = api_client.post(url, {"email": "user@plane.so"}, format="json")
         assert response.status_code == status.HTTP_200_OK
@@ -146,12 +138,28 @@ class TestMagicLinkGenerate:
 
     @pytest.mark.django_db
     @patch("plane.bgtasks.magic_link_code_task.magic_link.delay")
+    def test_generated_code_is_eight_digits(self, mock_magic_link, api_client, setup_user, setup_instance):
+        """The emailed sign-in code is an 8-digit number"""
+        ri = redis_instance()
+        ri.delete("magic_user@plane.so")
+        _clear_issued(ri, "magic_user@plane.so")
+
+        response = api_client.post(reverse("magic-generate"), {"email": "user@plane.so"}, format="json")
+        assert response.status_code == status.HTTP_200_OK
+
+        code = mock_magic_link.call_args[0][2]
+        assert len(code) == 8
+        assert code.isdigit()
+
+    @pytest.mark.django_db
+    @patch("plane.bgtasks.magic_link_code_task.magic_link.delay")
     def test_max_generate_attempt(self, mock_magic_link, api_client, setup_user, setup_instance):
         """Test exceeding maximum magic link generation attempts"""
         url = reverse("magic-generate")
 
         ri = redis_instance()
         ri.delete("magic_user@plane.so")
+        _clear_issued(ri, "magic_user@plane.so")
 
         for _ in range(4):
             api_client.post(url, {"email": "user@plane.so"}, format="json")
@@ -232,6 +240,17 @@ class TestSignInEndpoint:
         assert "_auth_user_id" in django_client.session
 
     @pytest.mark.django_db
+    def test_password_sign_in_leaves_email_unverified(self, django_client, setup_user, setup_instance):
+        """A password sign-in does not show control of the mailbox"""
+        response = django_client.post(
+            reverse("sign-in"), {"email": "user@plane.so", "password": "user@123"}, follow=False
+        )
+
+        assert "error_code" not in response.url
+        setup_user.refresh_from_db()
+        assert setup_user.is_email_verified is False
+
+    @pytest.mark.django_db
     def test_next_path_redirection(self, django_client, setup_user, setup_instance):
         """Test sign-in with next_path parameter"""
         url = reverse("sign-in")
@@ -280,6 +299,7 @@ class TestMagicSignIn:
         """Test magic link sign-in with expired/invalid link"""
         ri = redis_instance()
         ri.delete("magic_user@plane.so")
+        _clear_issued(ri, "magic_user@plane.so")
 
         url = reverse("magic-sign-in")
         response = django_client.post(url, {"email": "user@plane.so", "code": "xxxx-xxxxx-xxxx"}, follow=False)
@@ -330,6 +350,26 @@ class TestMagicSignIn:
 
         # The user should now be authenticated
         assert "_auth_user_id" in django_client.session
+        assert not ri.exists("magic_user@plane.so:issued")
+
+    @pytest.mark.django_db
+    @patch("plane.bgtasks.magic_link_code_task.magic_link.delay")
+    def test_magic_code_sign_in_marks_email_verified(
+        self, mock_magic_link, django_client, api_client, setup_user, setup_instance
+    ):
+        """Signing in with the emailed code verifies an existing account's email"""
+        ri = redis_instance()
+        ri.delete("magic_user@plane.so")
+        _clear_issued(ri, "magic_user@plane.so")
+        assert setup_user.is_email_verified is False
+
+        api_client.post(reverse("magic-generate"), {"email": "user@plane.so"}, format="json")
+        token = json.loads(ri.get("magic_user@plane.so"))["token"]
+        response = django_client.post(reverse("magic-sign-in"), {"email": "user@plane.so", "code": token}, follow=False)
+
+        assert "error_code" not in response.url
+        setup_user.refresh_from_db()
+        assert setup_user.is_email_verified is True
 
     @pytest.mark.django_db
     @patch("plane.bgtasks.magic_link_code_task.magic_link.delay")
@@ -500,14 +540,18 @@ class TestMagicSignInVerifyAttempts:
     @pytest.fixture(autouse=True)
     def _clear_state(self):
         """Reset throttle cache and magic-link redis state between tests in this class."""
-        cache.clear()
+        _clear_auth_throttle_keys()
         ri = redis_instance()
         ri.delete(f"magic_{self.EMAIL}")
         ri.delete(f"magic_{self.EMAIL}:verify_attempts")
+        ri.delete(f"magic_{self.EMAIL}:verify_ips")
+        _clear_issued(ri, f"magic_{self.EMAIL}")
         yield
-        cache.clear()
+        _clear_auth_throttle_keys()
         ri.delete(f"magic_{self.EMAIL}")
         ri.delete(f"magic_{self.EMAIL}:verify_attempts")
+        ri.delete(f"magic_{self.EMAIL}:verify_ips")
+        _clear_issued(ri, f"magic_{self.EMAIL}")
 
     @pytest.mark.django_db
     @patch("plane.bgtasks.magic_link_code_task.magic_link.delay")
@@ -516,10 +560,11 @@ class TestMagicSignInVerifyAttempts:
     ):
         """
         After MAX_VERIFY_ATTEMPTS wrong codes the next verify must redirect with
-        EMAIL_CODE_ATTEMPT_EXHAUSTED_SIGN_IN and both Redis keys must be gone.
+        EMAIL_CODE_ATTEMPT_EXHAUSTED_SIGN_IN for that client; the code itself stays
+        valid for other clients.
 
         With MAX_VERIFY_ATTEMPTS=5 the 5th wrong attempt itself triggers exhaustion
-        (4 INVALID + 1 EXHAUSTED), matching the >= check in set_user_data.
+        (4 INVALID + 1 EXHAUSTED).
         """
         _generate_magic_token(api_client, self.EMAIL)
         url = reverse("magic-sign-in")
@@ -540,14 +585,114 @@ class TestMagicSignInVerifyAttempts:
         assert response.status_code == 302
         assert "EMAIL_CODE_ATTEMPT_EXHAUSTED_SIGN_IN" in response.url
 
-        # Both the token and the counter must be deleted.
-        assert not ri.exists(f"magic_{self.EMAIL}")
-        assert not ri.exists(f"magic_{self.EMAIL}:verify_attempts")
-
-        # Follow-up verify now sees the key as missing and reports EXPIRED.
+        # The token survives; this client stays refused.
+        assert ri.exists(f"magic_{self.EMAIL}")
         response = django_client.post(url, {"email": self.EMAIL, "code": "000000"}, follow=False)
         assert response.status_code == 302
-        assert "EXPIRED_MAGIC_CODE_SIGN_IN" in response.url
+        assert "EMAIL_CODE_ATTEMPT_EXHAUSTED_SIGN_IN" in response.url
+
+    @pytest.mark.django_db
+    @patch("plane.bgtasks.magic_link_code_task.magic_link.delay")
+    def test_other_client_cannot_burn_the_code(
+        self, mock_magic_link, django_client, api_client, setup_user, setup_instance
+    ):
+        """Wrong codes from one client must not invalidate the emailed code for the owner."""
+        token = _generate_magic_token(api_client, self.EMAIL)
+        url = reverse("magic-sign-in")
+        for _ in range(MagicCodeProvider.MAX_VERIFY_ATTEMPTS):
+            _clear_auth_throttle_keys()
+            django_client.post(url, {"email": self.EMAIL, "code": "000000"}, REMOTE_ADDR="10.9.9.9", follow=False)
+
+        _clear_auth_throttle_keys()
+        response = django_client.post(url, {"email": self.EMAIL, "code": token}, REMOTE_ADDR="10.1.1.1", follow=False)
+        assert response.status_code == 302
+        assert "error_code" not in response.url
+        assert "_auth_user_id" in django_client.session
+
+    @pytest.mark.django_db
+    @patch("plane.bgtasks.magic_link_code_task.magic_link.delay")
+    def test_other_client_cannot_exhaust_code_requests(
+        self, mock_magic_link, api_client, setup_user, setup_instance
+    ):
+        """One client spending its issue cap must not stop the owner requesting a code."""
+        url = reverse("magic-generate")
+        for _ in range(MagicCodeProvider.MAX_CODES_PER_WINDOW):
+            _clear_auth_throttle_keys()
+            api_client.post(url, {"email": self.EMAIL}, format="json", REMOTE_ADDR="10.9.9.9")
+        _clear_auth_throttle_keys()
+        response = api_client.post(url, {"email": self.EMAIL}, format="json", REMOTE_ADDR="10.9.9.9")
+        assert response.status_code == status.HTTP_400_BAD_REQUEST
+
+        _clear_auth_throttle_keys()
+        response = api_client.post(url, {"email": self.EMAIL}, format="json", REMOTE_ADDR="10.1.1.1")
+        assert response.status_code == status.HTTP_200_OK
+
+    @pytest.mark.django_db
+    @patch("plane.bgtasks.magic_link_code_task.magic_link.delay")
+    def test_correct_code_accepted_on_last_attempt(
+        self, mock_magic_link, django_client, api_client, setup_user, setup_instance
+    ):
+        """A correct code on the MAX-th attempt still signs in."""
+        token = _generate_magic_token(api_client, self.EMAIL)
+        url = reverse("magic-sign-in")
+
+        for _ in range(MagicCodeProvider.MAX_VERIFY_ATTEMPTS - 1):
+            django_client.post(url, {"email": self.EMAIL, "code": "000000"}, follow=False)
+
+        response = django_client.post(url, {"email": self.EMAIL, "code": token}, follow=False)
+        assert response.status_code == 302
+        assert "error_code" not in response.url
+        assert "_auth_user_id" in django_client.session
+
+    @pytest.mark.django_db
+    @patch("plane.bgtasks.magic_link_code_task.magic_link.delay")
+    def test_correct_code_refused_once_attempts_spent(
+        self, mock_magic_link, django_client, api_client, setup_user, setup_instance
+    ):
+        """
+        Every verify counts against the client's attempt budget before the code is
+        compared, so a correct code is refused once that client spent its attempts.
+        """
+        token = _generate_magic_token(api_client, self.EMAIL)
+        ri = redis_instance()
+        ri.hset(f"magic_{self.EMAIL}:verify_ips", "127.0.0.1", MagicCodeProvider.MAX_VERIFY_ATTEMPTS)
+        ri.expire(f"magic_{self.EMAIL}:verify_ips", 600)
+
+        response = django_client.post(reverse("magic-sign-in"), {"email": self.EMAIL, "code": token}, follow=False)
+        assert response.status_code == 302
+        assert "EMAIL_CODE_ATTEMPT_EXHAUSTED_SIGN_IN" in response.url
+        assert "_auth_user_id" not in django_client.session
+
+    @pytest.mark.django_db
+    @patch("plane.bgtasks.magic_link_code_task.magic_link.delay")
+    def test_issued_code_limit_persists(
+        self, mock_magic_link, django_client, api_client, setup_user, setup_instance
+    ):
+        """Codes issued per email stay capped per window when earlier codes hit the verify cap."""
+        url = reverse("magic-sign-in")
+        gen_url = reverse("magic-generate")
+        ri = redis_instance()
+        issued_key = f"magic_{self.EMAIL}:issued"
+
+        # The first code plus 3 regenerations are issued; the next request is refused.
+        for request_number in range(4):
+            # Stay under the per-IP throttle; this test is about the per-email cap.
+            _clear_auth_throttle_keys()
+            _generate_magic_token(api_client, self.EMAIL)
+            for _ in range(MagicCodeProvider.MAX_VERIFY_ATTEMPTS):
+                response = django_client.post(url, {"email": self.EMAIL, "code": "000000"}, follow=False)
+            assert "EMAIL_CODE_ATTEMPT_EXHAUSTED_SIGN_IN" in response.url
+            # The issue window is fixed: later requests must not extend its TTL.
+            if request_number == 0:
+                assert 0 < ri.ttl(issued_key) <= MagicCodeProvider.ISSUE_WINDOW_SECONDS
+                ri.expire(issued_key, 60)
+            else:
+                assert 0 < ri.ttl(issued_key) <= 60
+
+        _clear_auth_throttle_keys()
+        response = api_client.post(gen_url, {"email": self.EMAIL}, format="json")
+        assert response.status_code == status.HTTP_400_BAD_REQUEST
+        assert response.data["error_message"] == "EMAIL_CODE_ATTEMPT_EXHAUSTED_SIGN_IN"
 
     @pytest.mark.django_db
     @patch("plane.bgtasks.magic_link_code_task.magic_link.delay")
@@ -603,14 +748,16 @@ class TestMagicSignUpVerifyAttempts:
 
     @pytest.fixture(autouse=True)
     def _clear_state(self):
-        cache.clear()
+        _clear_auth_throttle_keys()
         ri = redis_instance()
         ri.delete(f"magic_{self.EMAIL}")
         ri.delete(f"magic_{self.EMAIL}:verify_attempts")
+        _clear_issued(ri, f"magic_{self.EMAIL}")
         yield
-        cache.clear()
+        _clear_auth_throttle_keys()
         ri.delete(f"magic_{self.EMAIL}")
         ri.delete(f"magic_{self.EMAIL}:verify_attempts")
+        _clear_issued(ri, f"magic_{self.EMAIL}")
 
     @pytest.mark.django_db
     @patch("plane.bgtasks.magic_link_code_task.magic_link.delay")
@@ -628,8 +775,7 @@ class TestMagicSignUpVerifyAttempts:
 
         response = django_client.post(url, {"email": self.EMAIL, "code": "000000"}, follow=False)
         assert "EMAIL_CODE_ATTEMPT_EXHAUSTED_SIGN_UP" in response.url
-        assert not ri.exists(f"magic_{self.EMAIL}")
-        assert not ri.exists(f"magic_{self.EMAIL}:verify_attempts")
+        assert ri.exists(f"magic_{self.EMAIL}")
 
 
 @pytest.mark.contract
@@ -638,9 +784,9 @@ class TestAuthenticationThrottle:
 
     @pytest.fixture(autouse=True)
     def _clear_state(self):
-        cache.clear()
+        _clear_auth_throttle_keys()
         yield
-        cache.clear()
+        _clear_auth_throttle_keys()
 
     @pytest.mark.django_db
     def test_magic_sign_in_throttled(self, django_client, setup_instance):
@@ -719,6 +865,96 @@ class TestAuthenticationThrottle:
             response = django_client.post(url, {"email": "throttle-up@plane.so", "password": "secret123"}, follow=False)
             assert "RATE_LIMIT_EXCEEDED" in response.url
 
+    @pytest.mark.django_db
+    def test_password_sign_in_throttled_for_authenticated_session(self, django_client, create_user, setup_instance):
+        """A signed-in session shares the same per-IP budget as anonymous callers."""
+        django_client.force_login(create_user)
+        url = reverse("sign-in")
+        with patch.object(AuthenticationThrottle, "rate", "2/minute"):
+            for _ in range(2):
+                response = django_client.post(
+                    url, {"email": "throttle@plane.so", "password": "secret123"}, follow=False
+                )
+                assert "RATE_LIMIT_EXCEEDED" not in response.url
+
+            response = django_client.post(url, {"email": "throttle@plane.so", "password": "secret123"}, follow=False)
+            assert response.status_code == 302
+            assert "RATE_LIMIT_EXCEEDED" in response.url
+
+    @pytest.mark.django_db
+    def test_email_check_throttled_for_authenticated_session(self, session_client, setup_instance):
+        """DRF auth endpoints (throttle_classes) also throttle signed-in callers per IP."""
+        url = reverse("email-check")
+        with patch.object(AuthenticationThrottle, "rate", "1/minute"):
+            response = session_client.post(url, {"email": "throttle@plane.so"}, format="json")
+            assert response.status_code != status.HTTP_429_TOO_MANY_REQUESTS
+
+            response = session_client.post(url, {"email": "throttle@plane.so"}, format="json")
+            assert response.status_code == status.HTTP_429_TOO_MANY_REQUESTS
+
+    @pytest.mark.django_db
+    def test_change_password_throttled(self, session_client, setup_instance):
+        """Old-password checks on change-password share the per-IP budget for signed-in callers."""
+        url = "/auth/change-password/"
+        payload = {"old_password": "wrong-password", "new_password": "a-Much-Stronger-Pass-2024!"}
+        with patch.object(AuthenticationThrottle, "rate", "1/minute"):
+            response = session_client.post(url, payload, format="json")
+            assert response.status_code == status.HTTP_400_BAD_REQUEST
+
+            response = session_client.post(url, payload, format="json")
+            assert response.status_code == status.HTTP_429_TOO_MANY_REQUESTS
+
+    @pytest.mark.django_db
+    def test_spoofed_forwarded_for_shares_the_client_budget(self, django_client, setup_instance, settings):
+        """A client-supplied X-Forwarded-For entry does not get its own budget: the
+        throttle keys on the address the proxy appended (NUM_PROXIES defaults to 1)."""
+        # Pin the default so a local NUM_PROXIES override in apps/api/.env cannot change the result.
+        settings.REST_FRAMEWORK = {**settings.REST_FRAMEWORK, "NUM_PROXIES": 1}
+        url = reverse("sign-in")
+        with patch.object(AuthenticationThrottle, "rate", "1/minute"):
+            response = django_client.post(
+                url,
+                {"email": "throttle@plane.so", "password": "secret123"},
+                HTTP_X_FORWARDED_FOR="198.51.100.1, 203.0.113.9",
+                follow=False,
+            )
+            assert "RATE_LIMIT_EXCEEDED" not in response.url
+
+            response = django_client.post(
+                url,
+                {"email": "throttle@plane.so", "password": "secret123"},
+                HTTP_X_FORWARDED_FOR="198.51.100.2, 203.0.113.9",
+                follow=False,
+            )
+            assert "RATE_LIMIT_EXCEEDED" in response.url
+
+    @pytest.mark.parametrize("path", ["/auth/reset-password/", "/auth/spaces/reset-password/"])
+    def test_reset_password_throttled(self, django_client, setup_instance, path):
+        """Reset-password POSTs share the per-IP budget, so reset tokens cannot be guessed at line rate."""
+        url = f"{path}MQ/invalid-token/"
+        with patch.object(AuthenticationThrottle, "rate", "1/minute"):
+            response = django_client.post(url, {"password": "a-Much-Stronger-Pass-2024!"}, follow=False)
+            assert response.status_code == 302
+            assert "RATE_LIMIT_EXCEEDED" not in response.url
+
+            response = django_client.post(url, {"password": "a-Much-Stronger-Pass-2024!"}, follow=False)
+            assert response.status_code == 302
+            assert "RATE_LIMIT_EXCEEDED" in response.url
+
+    @pytest.mark.django_db
+    @pytest.mark.parametrize("path", ["/api/instances/admins/sign-in/", "/api/instances/admins/sign-up/"])
+    def test_instance_admin_auth_throttled(self, django_client, setup_instance, path):
+        """Instance-admin sign-in / sign-up share the per-IP budget and redirect to the admin app."""
+        admin_base = base_host(request=None, is_admin=True).rstrip("/")
+        with patch.object(AuthenticationThrottle, "rate", "1/minute"):
+            response = django_client.post(path, {"email": "throttle@plane.so", "password": "secret123"}, follow=False)
+            assert "RATE_LIMIT_EXCEEDED" not in response.url
+
+            response = django_client.post(path, {"email": "throttle@plane.so", "password": "secret123"}, follow=False)
+            assert response.status_code == 302
+            assert "RATE_LIMIT_EXCEEDED" in response.url
+            assert response.url.startswith(admin_base)
+
 
 @pytest.mark.contract
 class TestBotUserLoginBlocked:
@@ -738,14 +974,16 @@ class TestBotUserLoginBlocked:
     @pytest.fixture(autouse=True)
     def _clear_state(self):
         """Reset throttle cache and the bot's magic-link redis state around each test."""
-        cache.clear()
+        _clear_auth_throttle_keys()
         ri = redis_instance()
         ri.delete(f"magic_{self.BOT_EMAIL}")
         ri.delete(f"magic_{self.BOT_EMAIL}:verify_attempts")
+        _clear_issued(ri, f"magic_{self.BOT_EMAIL}")
         yield
-        cache.clear()
+        _clear_auth_throttle_keys()
         ri.delete(f"magic_{self.BOT_EMAIL}")
         ri.delete(f"magic_{self.BOT_EMAIL}:verify_attempts")
+        _clear_issued(ri, f"magic_{self.BOT_EMAIL}")
 
     @pytest.fixture
     def bot_user(self, db):
@@ -822,9 +1060,9 @@ class TestBotUserAdminSignInBlocked:
 
     @pytest.fixture(autouse=True)
     def _clear_state(self):
-        cache.clear()
+        _clear_auth_throttle_keys()
         yield
-        cache.clear()
+        _clear_auth_throttle_keys()
 
     @pytest.fixture
     def bot_user(self, db):

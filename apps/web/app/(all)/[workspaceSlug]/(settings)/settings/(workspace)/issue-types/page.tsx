@@ -9,9 +9,8 @@ import { observer } from "mobx-react";
 import useSWR from "swr";
 // plane imports
 import { useTranslation } from "@plane/i18n";
-import { Button } from "@plane/propel/button";
-import { TOAST_TYPE, setToast } from "@plane/propel/toast";
-import { cn } from "@plane/utils";
+import { Button } from "@makeplane/propel/components/button";
+import { setToast } from "@plane/blocks/toast";
 // components
 import { PageHead } from "@/components/core/page-title";
 import { SettingsContentWrapper } from "@/components/settings/content-wrapper";
@@ -35,9 +34,8 @@ const WorkspaceIssueTypesSettingsPage = observer(function WorkspaceIssueTypesSet
   const [newColor, setNewColor] = useState("#3f76ff");
   const [editing, setEditing] = useState<Record<string, { name: string; color: string; description: string }>>({});
   // data
-  const { data: types, mutate } = useSWR(
-    workspaceSlug ? `WORKSPACE_ISSUE_TYPES_${workspaceSlug}` : null,
-    () => service.getWorkspaceIssueTypes(workspaceSlug)
+  const { data: types, mutate } = useSWR(workspaceSlug ? `WORKSPACE_ISSUE_TYPES_${workspaceSlug}` : null, () =>
+    service.getWorkspaceIssueTypes(workspaceSlug)
   );
 
   const handleCreate = async () => {
@@ -47,9 +45,9 @@ const WorkspaceIssueTypesSettingsPage = observer(function WorkspaceIssueTypesSet
       setNewName("");
       setNewColor("#3f76ff");
       await mutate();
-      setToast({ type: TOAST_TYPE.SUCCESS, title: t("toast.success"), message: "Issue type created" });
+      setToast({ type: "success", title: t("toast.success"), message: "Issue type created" });
     } catch (error: any) {
-      setToast({ type: TOAST_TYPE.ERROR, title: t("toast.error"), message: error?.error ?? "Failed to create" });
+      setToast({ type: "error", title: t("toast.error"), message: error?.error ?? "Failed to create" });
     }
   };
 
@@ -64,9 +62,9 @@ const WorkspaceIssueTypesSettingsPage = observer(function WorkspaceIssueTypesSet
         return next;
       });
       await mutate();
-      setToast({ type: TOAST_TYPE.SUCCESS, title: t("toast.success"), message: "Issue type updated" });
+      setToast({ type: "success", title: t("toast.success"), message: "Issue type updated" });
     } catch (error: any) {
-      setToast({ type: TOAST_TYPE.ERROR, title: t("toast.error"), message: error?.error ?? "Failed to update" });
+      setToast({ type: "error", title: t("toast.error"), message: error?.error ?? "Failed to update" });
     }
   };
 
@@ -74,9 +72,9 @@ const WorkspaceIssueTypesSettingsPage = observer(function WorkspaceIssueTypesSet
     try {
       await service.deleteWorkspaceIssueType(workspaceSlug, type.id);
       await mutate();
-      setToast({ type: TOAST_TYPE.SUCCESS, title: t("toast.success"), message: "Issue type deleted" });
+      setToast({ type: "success", title: t("toast.success"), message: "Issue type deleted" });
     } catch (error: any) {
-      setToast({ type: TOAST_TYPE.ERROR, title: t("toast.error"), message: error?.error ?? "Failed to delete" });
+      setToast({ type: "error", title: t("toast.error"), message: error?.error ?? "Failed to delete" });
     }
   };
 
@@ -86,7 +84,7 @@ const WorkspaceIssueTypesSettingsPage = observer(function WorkspaceIssueTypesSet
       <div className="flex h-full w-full flex-col gap-6 overflow-hidden p-6">
         <div>
           <h2 className="text-xl font-semibold text-primary">Issue types</h2>
-          <p className="mt-1 text-sm text-secondary">
+          <p className="text-sm mt-1 text-secondary">
             Workspace-level types apply to every project. Plan = hierarchy items (SP/T/ST prefixes carry the stage),
             Ticket = app reports and general tickets, Design = design work.
           </p>
@@ -107,11 +105,16 @@ const WorkspaceIssueTypesSettingsPage = observer(function WorkspaceIssueTypesSet
             onChange={(e) => setNewName(e.target.value)}
             onKeyDown={(e) => e.key === "Enter" && handleCreate()}
             placeholder="New type name"
-            className="flex-grow rounded-sm border-[0.5px] border-subtle bg-surface-2 px-2 py-1.5 text-sm text-primary placeholder:text-placeholder focus:outline-none"
+            className="text-sm flex-grow rounded-sm border-[0.5px] border-subtle bg-surface-2 px-2 py-1.5 text-primary placeholder:text-placeholder focus:outline-none"
           />
-          <Button variant="primary" size="sm" onClick={handleCreate} disabled={!newName.trim()}>
-            Add type
-          </Button>
+          <Button
+            variant="primary"
+            size="sm"
+            stretch="auto"
+            label="Add type"
+            onClick={handleCreate}
+            disabled={!newName.trim()}
+          />
         </div>
 
         {/* list */}
@@ -137,21 +140,21 @@ const WorkspaceIssueTypesSettingsPage = observer(function WorkspaceIssueTypesSet
                       type="text"
                       value={draft.name}
                       onChange={(e) => setEditing({ ...editing, [type.id]: { ...draft, name: e.target.value } })}
-                      className="w-48 rounded-sm border-[0.5px] border-subtle bg-surface-2 px-2 py-1 text-sm text-primary focus:outline-none"
+                      className="text-sm w-48 rounded-sm border-[0.5px] border-subtle bg-surface-2 px-2 py-1 text-primary focus:outline-none"
                     />
                     <input
                       type="text"
                       value={draft.description}
                       onChange={(e) => setEditing({ ...editing, [type.id]: { ...draft, description: e.target.value } })}
                       placeholder="Description"
-                      className="flex-grow rounded-sm border-[0.5px] border-subtle bg-surface-2 px-2 py-1 text-sm text-primary placeholder:text-placeholder focus:outline-none"
+                      className="text-sm flex-grow rounded-sm border-[0.5px] border-subtle bg-surface-2 px-2 py-1 text-primary placeholder:text-placeholder focus:outline-none"
                     />
-                    <Button variant="primary" size="sm" onClick={() => handleSave(type)}>
-                      Save
-                    </Button>
+                    <Button variant="primary" size="sm" stretch="auto" label="Save" onClick={() => handleSave(type)} />
                     <Button
                       variant="secondary"
                       size="sm"
+                      stretch="auto"
+                      label="Cancel"
                       onClick={() =>
                         setEditing((prev) => {
                           const next = { ...prev };
@@ -159,31 +162,36 @@ const WorkspaceIssueTypesSettingsPage = observer(function WorkspaceIssueTypesSet
                           return next;
                         })
                       }
-                    >
-                      Cancel
-                    </Button>
+                    />
                   </>
                 ) : (
                   <>
-                    <span className="w-48 truncate text-sm font-medium text-primary">{type.name}</span>
-                    <span className="flex-grow truncate text-sm text-secondary">{type.description}</span>
+                    <span className="text-sm w-48 truncate font-medium text-primary">{type.name}</span>
+                    <span className="text-sm flex-grow truncate text-secondary">{type.description}</span>
                     {type.is_default && (
-                      <span className="rounded-full bg-layer-transparent-active px-2 py-0.5 text-xs font-medium text-primary">
+                      <span className="text-xs rounded-full bg-layer-transparent-active px-2 py-0.5 font-medium text-primary">
                         Default
                       </span>
                     )}
                     <Button
                       variant="secondary"
                       size="sm"
+                      stretch="auto"
+                      label="Edit"
                       onClick={() =>
-                        setEditing({ ...editing, [type.id]: { name: type.name, color: type.color, description: type.description } })
+                        setEditing({
+                          ...editing,
+                          [type.id]: { name: type.name, color: type.color, description: type.description },
+                        })
                       }
-                    >
-                      Edit
-                    </Button>
-                    <Button variant="error-fill" size="sm" onClick={() => handleDelete(type)}>
-                      Delete
-                    </Button>
+                    />
+                    <Button
+                      variant="danger"
+                      size="sm"
+                      stretch="auto"
+                      label="Delete"
+                      onClick={() => handleDelete(type)}
+                    />
                   </>
                 )}
               </div>
