@@ -83,7 +83,7 @@ package-lock.json
 
 
 .secrets
-tmp/
+.tmp/
 
 ## packages
 dist
@@ -109,8 +109,7 @@ build/
 build/
 .react-router/
 temp/
-scripts/
-!packages/i18n/scripts/
+
 
 # i18n auto-generated types (regenerated on every build)
 packages/i18n/src/types/keys.generated.ts

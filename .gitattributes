@@ -1,1 +1,15 @@
-*.sh text eol=lf
+# Enforce LF line endings across all OSes (Windows, macOS, Linux).
+* text=auto eol=lf
+
+# Binary assets
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.gif binary
+*.webp binary
+*.ico binary
+*.pdf binary
+*.zip binary
+*.gz binary
+*.ttf binary
+*.woff2 binary
